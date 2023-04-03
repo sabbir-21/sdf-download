@@ -1,0 +1,269 @@
+
+from tkinter import Tk, Canvas, Entry, Text, Button, PhotoImage, Label, StringVar, Radiobutton, filedialog
+import os, sys, time
+from webbrowser import open_new_tab
+from openpyxl import load_workbook
+import requests, json
+
+'''try:
+    import pyi_splash
+    pyi_splash.update_text('UI Loaded ...')
+    pyi_splash.close()
+except:
+    pass'''
+
+'''if hasattr(sys, '_MEIPASS'):
+    image_folder = sys._MEIPASS
+else:
+    image_folder = os.path.dirname(__file__)
+'''
+image_folder = os.getcwd()+r'\assets'
+
+try:
+    '''response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
+    license = json.loads(response.text)
+    ACTIVATION_CODE = license[os.getenv('COMPUTERNAME')+'_'+os.getenv('Username')]
+    VERSION = license['version']'''
+    ACTIVATION_CODE = '12'
+except Exception as e:
+    print(f'Error {e}')
+
+ACTIVATION_FILE = "activation.txt"
+if os.path.exists('list.xlsx'):
+    workbook = load_workbook('list.xlsx')
+
+window = Tk()
+window.geometry("860x520")
+window.title('SDF Downloader | Sabbir Ahmed')
+window.resizable(0, 0)
+photo = PhotoImage(file=os.path.join(image_folder, 'folder.png'))
+window.iconphoto(False, photo)
+window.configure(bg = "#3A7FF6")
+
+#canvas = Canvas(window,bg = "#3A7FF6",height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
+#canvas.place(x = 0, y = 0)
+
+def callback(urlpersonal):
+   open_new_tab(urlpersonal)
+
+def mainApp():
+    ###===================   main App =====================
+    canvas = Canvas(window,bg = "#3A7FF6",height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
+    canvas.place(x = 0, y = 0)
+    canvas.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
+    #Left Side
+    canvas.create_text(40,40,anchor="nw",text="Welcome to SDF Downloader",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+    canvas.create_text(140,100,anchor="nw",text="Select Source",fill="#FCFCFC",font=("Roboto Bold", 18 * -1))
+    selected_option = StringVar(value="imppat")
+    canvas.create_text(75,380,anchor="nw",text="Version: 1.2 |",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    canvas.create_text(165,380,anchor="nw",text="Latest Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    credit = canvas.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
+    canvas.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+    link = canvas.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
+    canvas.tag_bind(link, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+    #Right Side
+    button_1 = Button(text='Select Excel sheet',command=lambda: choseExcel(), fg='white', bg='#3A7FF6', bd=0)
+    button_1.place(x=545,y=133,width=146.0,height=36.0)
+
+    canvas.create_text(492,190,anchor="nw",text="Sheet Name",fill="#505485",font=("Actor Regular", 13 * -1))
+    #under 2 line should be fixed later
+    canvas.main_image_1 = PhotoImage(file=os.path.join(image_folder, 'entry_1.png'))
+    canvas.create_image(618,232,image=canvas.main_image_1)
+    #
+    entry_1 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
+    entry_1.place(x=491,y=209,width=254.0,height=44.0)
+    entry_1.insert(0, 'Sheet1')
+
+    canvas.create_text(492,266,anchor="nw",text="Column Name containg ID",fill="#505485",font=("Actor Regular", 13 * -1))
+    canvas.create_image(618,309,image=canvas.main_image_1)
+    entry_2 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
+    entry_2.place(x=491,y=286,width=254,height=44.0)
+    entry_2.insert(0, 'C')
+
+    showText = canvas.create_text(492,350,anchor="nw",text="",fill="#505485",font=("Actor Regular", 13 * -1))
+    button_2 = Button(text='Download',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
+    button_2.place(x=545,y=392,width=146.0,height=36.0)
+
+    #option if statement
+
+    imppat_text = "IMPPAT Medicinal Plants"
+    heading = canvas.create_text(530,68.0,anchor="nw",text=imppat_text,fill="#505485",font=("Roboto Bold", 24 * -1))
+    def update():
+        option = selected_option.get()
+        if option == "imppat":
+            canvas.itemconfigure(heading, text=imppat_text)
+            button_2 = Button(text='Download',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'C')
+        elif option == "swiss":
+            canvas.itemconfigure(heading, text="Swiss Similarity Search")
+            button_2 = Button(text='Download',command=lambda: dl_swiss(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'ScreeningResults')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'A')
+
+    option1 = Radiobutton(window, text="IMPPAT Indian", value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option1.place(x=140,y=132)
+    option2 = Radiobutton(window, text="Swiss Similarity", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option2.place(x=140,y=160)
+
+    def choseExcel():
+        try:
+            fileread=filedialog.askopenfilename(filetypes =[('Excel Files', '*.xlsx;*.xls')])
+            tf = open(fileread, 'rb')
+            global workbook
+            workbook = load_workbook(tf)
+        except FileNotFoundError:
+            pass
+        
+
+    #def callback():
+        #open_new_tab('https://www.facebook.com/sabbir299')
+
+    def dl_impaat():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        
+        canvas.itemconfigure(showText, text='Download Started...')
+        canvas.update()
+        folder_ext = str(round(time.time()))
+        i = 0
+        for cell in worksheet[column]:
+            val = cell.value
+            URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
+            name = URL.split('/')[-1]
+            r = requests.get(URL).content
+            os.makedirs('SDF_'+folder_ext, exist_ok=True)
+            open(f"SDF_{folder_ext}/{name}", "wb+").write(r)
+            i+=1
+            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+            canvas.update()
+            #print(f'{i} sdf file Downloaded')
+        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+        #canvas.update()
+    def dl_swiss():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        canvas.itemconfigure(showText, text='Download Started...')
+        canvas.update()
+        folder_ext = str(round(time.time()))
+        i = 0
+        for cell in worksheet[column]:
+            val = cell.value
+            URL = f'https://go.drugbank.com/structures/small_molecule_drugs/{val}.sdf'
+            name = URL.split('/')[-1]
+            r = requests.get(URL).content
+            os.makedirs('SDF_'+folder_ext, exist_ok=True)
+            open(f"SDF_{folder_ext}/{name}", "wb+").write(r)
+            i+=1
+            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+            canvas.update()
+            #print(f'{i} sdf file Downloaded')
+        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+    #####=====================end main app
+
+###===================  Start Check Activation   ===========================
+
+def check_activation():
+    entered_code = entry_2.get().strip()
+    if entered_code == ACTIVATION_CODE:
+        with open(ACTIVATION_FILE, "w") as f:
+            f.write(ACTIVATION_CODE)
+        canvas_s.destroy()
+        entry_1.destroy()
+        entry_2.destroy()
+        button_1.destroy()
+        mainApp()
+    else:
+        entry_2.delete(0, 'end')
+        entry_2.insert(0, 'Invalid Licence. Please try again.')
+
+if os.path.exists(ACTIVATION_FILE):
+    with open(ACTIVATION_FILE, "r") as f:
+        saved_code = f.read().strip()
+    if saved_code == ACTIVATION_CODE:
+        mainApp()
+    else:
+        #start
+        canvas_s = Canvas(window,bg = "#3A7FF6",height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
+        canvas_s.place(x = 0, y = 0)
+        canvas_s.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
+        #Left Side
+        canvas_s.create_text(40,68,anchor="nw",text="Welcome to SDF Downloader",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+        #110-115 height, 40 start X, 120 length Y
+        canvas_s.create_rectangle(40,110,120,115,fill="#FCFCFC",outline="")
+        canvas_s.create_text(40,132,anchor="nw",text="SDF Downloader can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click.",fill="#FCFCFC",font=("Actor Regular", 24 * -1))
+
+        canvas_s.create_text(90,380,anchor="nw",text="Version: 1.2 | Latest version",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+        credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
+        canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+        link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
+        canvas_s.tag_bind(link, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+        #Right Side
+        canvas_s.create_text(482,68.0,anchor="nw",text="Enter Your Licence Key",fill="#505485",font=("Roboto Bold", 24 * -1))
+        canvas_s.create_text(482,120,anchor="nw",text="Send the Device ID to developer to get licence Key",fill="#505485",font=("Actor Regular", 13 * -1))
+        canvas_s.create_text(492,160,anchor="nw",text="Your Device ID",fill="#505485",font=("Actor Regular", 13 * -1))
+
+        entry_image_1 = PhotoImage(file=os.path.join(image_folder, 'entry_1.png'))
+        entry_bg_1 = canvas_s.create_image(618,202,image=entry_image_1)
+        entry_1 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
+        entry_1.place(x=491,y=179,width=254.0,height=44.0)
+        ID = os.getenv('COMPUTERNAME')+'_'+os.getenv('UserName')
+        entry_1.insert(0, ID)
+
+        canvas_s.create_text(492,266,anchor="nw",text="Licence Key",fill="#505485",font=("Actor Regular", 13 * -1))
+        entry_bg_2 = canvas_s.create_image(618,309,image=entry_image_1)
+        entry_2 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
+        entry_2.place(x=491,y=286,width=254,height=44.0)
+
+        button_image_1 = PhotoImage(file=os.path.join(image_folder, 'button_1.png'))
+        button_1 = Button(image=button_image_1,borderwidth=0,highlightthickness=0,command=lambda: check_activation(),relief="flat")
+        button_1.place(x=545,y=392,width=146.0,height=36.0)
+        #start
+else:
+    #start
+    canvas_s = Canvas(window,bg = "#3A7FF6",height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
+    canvas_s.place(x = 0, y = 0)
+    canvas_s.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
+    #Left Side
+    canvas_s.create_text(40,68,anchor="nw",text="Welcome to SDF Downloader",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+    #110-115 height, 40 start X, 120 length Y
+    canvas_s.create_rectangle(40,110,120,115,fill="#FCFCFC",outline="")
+    canvas_s.create_text(40,132,anchor="nw",text="SDF Downloader can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click.",fill="#FCFCFC",font=("Actor Regular", 24 * -1))
+
+    canvas_s.create_text(90,380,anchor="nw",text="Version: 1.2 | Latest version",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
+    canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+    link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
+    canvas_s.tag_bind(link, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+    #Right Side
+    canvas_s.create_text(482,68.0,anchor="nw",text="Enter Your Licence Key",fill="#505485",font=("Roboto Bold", 24 * -1))
+    canvas_s.create_text(482,120,anchor="nw",text="Send the Device ID to developer to get licence Key",fill="#505485",font=("Actor Regular", 13 * -1))
+    canvas_s.create_text(492,160,anchor="nw",text="Your Device ID",fill="#505485",font=("Actor Regular", 13 * -1))
+
+    entry_image_1 = PhotoImage(file=os.path.join(image_folder, 'entry_1.png'))
+    entry_bg_1 = canvas_s.create_image(618,202,image=entry_image_1)
+    entry_1 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
+    entry_1.place(x=491,y=179,width=254.0,height=44.0)
+    ID = os.getenv('COMPUTERNAME')+'_'+os.getenv('UserName')
+    entry_1.insert(0, ID)
+
+    canvas_s.create_text(492,266,anchor="nw",text="Licence Key",fill="#505485",font=("Actor Regular", 13 * -1))
+    entry_bg_2 = canvas_s.create_image(618,309,image=entry_image_1)
+    entry_2 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
+    entry_2.place(x=491,y=286,width=254,height=44.0)
+
+    button_image_1 = PhotoImage(file=os.path.join(image_folder, 'button_1.png'))
+    button_1 = Button(image=button_image_1,borderwidth=0,highlightthickness=0,command=lambda: check_activation(),relief="flat")
+    button_1.place(x=545,y=392,width=146.0,height=36.0)
+    #end
+###===================== End Check Activvation   ===========================
+
+window.mainloop()
