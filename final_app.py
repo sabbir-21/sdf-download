@@ -5,14 +5,16 @@ from webbrowser import open_new_tab
 from openpyxl import load_workbook
 import requests, json
 
-'''try:
+'''
+try:
     import pyi_splash
     pyi_splash.update_text('UI Loaded ...')
     pyi_splash.close()
 except:
-    pass'''
+    pass
 
-'''if hasattr(sys, '_MEIPASS'):
+
+if hasattr(sys, '_MEIPASS'):
     image_folder = sys._MEIPASS
 else:
     image_folder = os.path.dirname(__file__)
@@ -20,15 +22,17 @@ else:
 image_folder = os.getcwd()+r'\assets'
 
 try:
-    '''response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
+    response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
     license = json.loads(response.text)
     ACTIVATION_CODE = license[os.getenv('COMPUTERNAME')+'_'+os.getenv('Username')]
-    VERSION = license['version']'''
-    ACTIVATION_CODE = '12'
+    #VERSION = license['version']
 except Exception as e:
     print(f'Error {e}')
 
-ACTIVATION_FILE = "activation.txt"
+FOLDER = r'C:\Key'
+os.makedirs(FOLDER, exist_ok=True)
+ACTIVATION_FILE = FOLDER+ r"\activation.txt"
+
 if os.path.exists('list.xlsx'):
     workbook = load_workbook('list.xlsx')
 
@@ -52,11 +56,11 @@ def mainApp():
     canvas.place(x = 0, y = 0)
     canvas.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
     #Left Side
-    canvas.create_text(40,40,anchor="nw",text="Welcome to SDF Downloader",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
-    canvas.create_text(140,100,anchor="nw",text="Select Source",fill="#FCFCFC",font=("Roboto Bold", 18 * -1))
+    canvas.create_text(40,40,anchor="nw",text="Welcome to CADD Helper",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+    canvas.create_text(140,100,anchor="nw",text="Select Option",fill="#FCFCFC",font=("Roboto Bold", 18 * -1))
     selected_option = StringVar(value="imppat")
-    canvas.create_text(75,380,anchor="nw",text="Version: 1.2 |",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
-    canvas.create_text(165,380,anchor="nw",text="Latest Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    canvas.create_text(40,380,anchor="nw",text="Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    #canvas.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
     credit = canvas.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
     canvas.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
     link = canvas.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
@@ -81,18 +85,18 @@ def mainApp():
     entry_2.insert(0, 'C')
 
     showText = canvas.create_text(492,350,anchor="nw",text="",fill="#505485",font=("Actor Regular", 13 * -1))
-    button_2 = Button(text='Download',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
+    button_2 = Button(text='Download SDF',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
     button_2.place(x=545,y=392,width=146.0,height=36.0)
 
     #option if statement
 
-    imppat_text = "IMPPAT Medicinal Plants"
-    heading = canvas.create_text(530,68.0,anchor="nw",text=imppat_text,fill="#505485",font=("Roboto Bold", 24 * -1))
+    imppat_text = "IMPPAT  Medicinal   Plants"
+    heading = canvas.create_text(530,68.0,anchor="nw",text='IMPPAT Medicinal',fill="#505485",font=("Roboto Bold", 24 * -1))
     def update():
         option = selected_option.get()
         if option == "imppat":
-            canvas.itemconfigure(heading, text=imppat_text)
-            button_2 = Button(text='Download',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
+            canvas.itemconfigure(heading, text='IMPPAT Medicinal')
+            button_2 = Button(text='Download SDF',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
             button_2.place(x=545,y=392,width=146.0,height=36.0)
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
@@ -100,17 +104,27 @@ def mainApp():
             entry_2.insert(0, 'C')
         elif option == "swiss":
             canvas.itemconfigure(heading, text="Swiss Similarity Search")
-            button_2 = Button(text='Download',command=lambda: dl_swiss(), fg='white', bg='#3A7FF6', bd=0)
+            button_2 = Button(text='Download SDF',command=lambda: dl_swiss(), fg='white', bg='#3A7FF6', bd=0)
             button_2.place(x=545,y=392,width=146.0,height=36.0)
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'ScreeningResults')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
+        elif option == "smile":
+            canvas.itemconfigure(heading, text="Pubchem SMILES")
+            button_2 = Button(text='Write SMILES',command=lambda: dl_smiles(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'A')
 
-    option1 = Radiobutton(window, text="IMPPAT Indian", value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option1 = Radiobutton(window, text=imppat_text, value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option1.place(x=140,y=132)
-    option2 = Radiobutton(window, text="Swiss Similarity", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option2 = Radiobutton(window, text="Swiss Similarity (Drugbank)", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=160)
+    option2 = Radiobutton(window, text="ADMET Accelerator", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option2.place(x=140,y=188)
 
     def choseExcel():
         try:
@@ -121,10 +135,6 @@ def mainApp():
         except FileNotFoundError:
             pass
         
-
-    #def callback():
-        #open_new_tab('https://www.facebook.com/sabbir299')
-
     def dl_impaat():
         sheet = entry_1.get()
         column = entry_2.get()
@@ -167,6 +177,26 @@ def mainApp():
             canvas.update()
             #print(f'{i} sdf file Downloaded')
         canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+    def dl_smiles():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        canvas.itemconfigure(showText, text='Process Started...')
+        canvas.update()
+        #folder_ext = str(round(time.time()))
+        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+        i = 0
+        with open("all_smiles.txt", "w") as file:
+            for cell in worksheet[column]:
+                val = cell.value
+                smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
+                response = requests.get(smiles_endpoint).json()
+                canonical_smiles = response["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
+                file.write(canonical_smiles + "\n")
+                i +=1
+                canvas.itemconfigure(showText, text=f'{i} SMILES written')
+                canvas.update()
+        canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES')
     #####=====================end main app
 
 ###===================  Start Check Activation   ===========================
@@ -201,7 +231,8 @@ if os.path.exists(ACTIVATION_FILE):
         canvas_s.create_rectangle(40,110,120,115,fill="#FCFCFC",outline="")
         canvas_s.create_text(40,132,anchor="nw",text="SDF Downloader can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click.",fill="#FCFCFC",font=("Actor Regular", 24 * -1))
 
-        canvas_s.create_text(90,380,anchor="nw",text="Version: 1.2 | Latest version",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+        canvas_s.create_text(40,380,anchor="nw",text="Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+        #canvas_s.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
         credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
         canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
         link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
@@ -238,7 +269,8 @@ else:
     canvas_s.create_rectangle(40,110,120,115,fill="#FCFCFC",outline="")
     canvas_s.create_text(40,132,anchor="nw",text="SDF Downloader can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click.",fill="#FCFCFC",font=("Actor Regular", 24 * -1))
 
-    canvas_s.create_text(90,380,anchor="nw",text="Version: 1.2 | Latest version",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    canvas_s.create_text(40,380,anchor="nw",text="Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    #canvas_s.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
     credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
     canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
     link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
