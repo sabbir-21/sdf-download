@@ -47,7 +47,7 @@ window.configure(bg = "#3A7FF6")
 #canvas = Canvas(window,bg = "#3A7FF6",height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
 #canvas.place(x = 0, y = 0)
 #================================Strings=============================
-app_title = "Welcome to CADD Helper"
+app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click."
 app_version = "Version: 1.3"
 
@@ -95,7 +95,6 @@ def mainApp():
 
     #option if statement
 
-    imppat_text = "IMPPAT  Medicinal   Plants"
     heading = canvas.create_text(530,68.0,anchor="nw",text='IMPPAT Medicinal',fill="#505485",font=("Roboto Bold", 24 * -1))
     def update():
         option = selected_option.get()
@@ -124,7 +123,7 @@ def mainApp():
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
 
-    option1 = Radiobutton(window, text=imppat_text, value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option1 = Radiobutton(window, text="IMPPAT Medicinal Plants", value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option1.place(x=140,y=132)
     option2 = Radiobutton(window, text="Swiss Similarity (Drugbank)", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=160)
@@ -134,7 +133,7 @@ def mainApp():
     def choseExcel():
         try:
             fileread=filedialog.askopenfilename(filetypes =[('Excel Files', '*.xlsx;*.xls')])
-            tf = open(fileread, 'rb')
+            tf = open(f'{fileread}', 'rb')
             global workbook
             workbook = load_workbook(tf)
         except FileNotFoundError:
