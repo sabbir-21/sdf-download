@@ -38,7 +38,7 @@ if os.path.exists('list.xlsx'):
 
 window = Tk()
 window.geometry("860x520")
-window.title('SDF Downloader | Sabbir Ahmed')
+window.title('CADD Helper | by Sabbir Ahmed')
 window.resizable(0, 0)
 photo = PhotoImage(file=os.path.join(image_folder, 'folder.png'))
 window.iconphoto(False, photo)
@@ -46,6 +46,10 @@ window.configure(bg = "#3A7FF6")
 
 #canvas = Canvas(window,bg = "#3A7FF6",height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
 #canvas.place(x = 0, y = 0)
+#================================Strings=============================
+app_title = "Welcome to CADD Helper"
+app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click."
+app_version = "Version: 1.3"
 
 def callback(urlpersonal):
    open_new_tab(urlpersonal)
@@ -56,10 +60,11 @@ def mainApp():
     canvas.place(x = 0, y = 0)
     canvas.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
     #Left Side
-    canvas.create_text(40,40,anchor="nw",text="Welcome to CADD Helper",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+    canvas.create_text(40,40,anchor="nw",text=app_title,fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
     canvas.create_text(140,100,anchor="nw",text="Select Option",fill="#FCFCFC",font=("Roboto Bold", 18 * -1))
     selected_option = StringVar(value="imppat")
-    canvas.create_text(40,380,anchor="nw",text="Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    ver = canvas.create_text(40,380,anchor="nw",text=app_version,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    canvas.tag_bind(ver, "<Button-1>", lambda e: callback("https://github.com/sabbir-21/SDF-Protein-CADD"))
     #canvas.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
     credit = canvas.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
     canvas.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
@@ -183,7 +188,6 @@ def mainApp():
         worksheet = workbook[sheet]
         canvas.itemconfigure(showText, text='Process Started...')
         canvas.update()
-        #folder_ext = str(round(time.time()))
         base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
         i = 0
         with open("all_smiles.txt", "w") as file:
@@ -226,13 +230,13 @@ if os.path.exists(ACTIVATION_FILE):
         canvas_s.place(x = 0, y = 0)
         canvas_s.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
         #Left Side
-        canvas_s.create_text(40,68,anchor="nw",text="Welcome to SDF Downloader",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+        canvas_s.create_text(40,68,anchor="nw",text=app_title,fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
         #110-115 height, 40 start X, 120 length Y
         canvas_s.create_rectangle(40,110,120,115,fill="#FCFCFC",outline="")
-        canvas_s.create_text(40,132,anchor="nw",text="SDF Downloader can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click.",fill="#FCFCFC",font=("Actor Regular", 24 * -1))
+        canvas_s.create_text(40,132,anchor="nw",text=app_description,fill="#FCFCFC",font=("Actor Regular", 24 * -1))
 
-        canvas_s.create_text(40,380,anchor="nw",text="Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
-        #canvas_s.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+        ver = canvas_s.create_text(40,380,anchor="nw",text=app_version,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+        canvas_s.tag_bind(ver, "<Button-1>", lambda e: callback("https://github.com/sabbir-21/SDF-Protein-CADD"))
         credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
         canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
         link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
@@ -264,13 +268,13 @@ else:
     canvas_s.place(x = 0, y = 0)
     canvas_s.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
     #Left Side
-    canvas_s.create_text(40,68,anchor="nw",text="Welcome to SDF Downloader",fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
+    canvas_s.create_text(40,68,anchor="nw",text=app_title,fill="#FCFCFC",font=("Roboto Bold", 24 * -1))
     #110-115 height, 40 start X, 120 length Y
     canvas_s.create_rectangle(40,110,120,115,fill="#FCFCFC",outline="")
-    canvas_s.create_text(40,132,anchor="nw",text="SDF Downloader can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click.",fill="#FCFCFC",font=("Actor Regular", 24 * -1))
+    canvas_s.create_text(40,132,anchor="nw",text=app_description,fill="#FCFCFC",font=("Actor Regular", 24 * -1))
 
-    canvas_s.create_text(40,380,anchor="nw",text="Version: 1.3",fill="#FCFCFC",font=("Actor Regular", 14 * -1))
-    #canvas_s.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    ver = canvas_s.create_text(40,380,anchor="nw",text=app_version,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
+    canvas_s.tag_bind(ver, "<Button-1>", lambda e: callback("https://github.com/sabbir-21/SDF-Protein-CADD"))
     credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", 20 * -1))
     canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
     link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", 15 * -1))
