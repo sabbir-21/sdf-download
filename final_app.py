@@ -190,6 +190,7 @@ def mainApp():
         base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
         i = 0
         with open("all_smiles.txt", "w") as file:
+            file.write("\n")
             for cell in worksheet[column]:
                 val = cell.value
                 smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
