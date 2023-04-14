@@ -114,6 +114,14 @@ def mainApp():
             entry_1.insert(0, 'ScreeningResults')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
+        elif option == "pubchem":
+            canvas.itemconfigure(heading, text="Pubchem Library")
+            button_2 = Button(text='Download SDF',command=lambda: dl_pubchem(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'A')
         elif option == "smile":
             canvas.itemconfigure(heading, text="Pubchem SMILES")
             button_2 = Button(text='Write SMILES',command=lambda: dl_smiles(), fg='white', bg='#3A7FF6', bd=0)
@@ -127,8 +135,10 @@ def mainApp():
     option1.place(x=140,y=132)
     option2 = Radiobutton(window, text="Swiss Similarity (Drugbank)", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=160)
-    option2 = Radiobutton(window, text="ADMET Accelerator", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option2 = Radiobutton(window, text="Pubchem Library", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=188)
+    option2 = Radiobutton(window, text="ADMET Accelerator", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option2.place(x=140,y=216)
 
     def choseExcel():
         try:
@@ -152,9 +162,14 @@ def mainApp():
             val = cell.value
             URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
             name = URL.split('/')[-1]
-            r = requests.get(URL).content
+            r = requests.get(URL)
+            r_dl = r.content
+            
             os.makedirs('SDF_'+folder_ext, exist_ok=True)
-            open(f"SDF_{folder_ext}/{name}", "wb+").write(r)
+            if r.status_code == 200:
+                open(f"SDF_{folder_ext}/{name}", "wb+").write(r_dl)
+            else:
+                continue
             i+=1
             canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
             canvas.update()
@@ -173,9 +188,14 @@ def mainApp():
             val = cell.value
             URL = f'https://go.drugbank.com/structures/small_molecule_drugs/{val}.sdf'
             name = URL.split('/')[-1]
-            r = requests.get(URL).content
+            r = requests.get(URL)
+            r_dl = r.content
+            
             os.makedirs('SDF_'+folder_ext, exist_ok=True)
-            open(f"SDF_{folder_ext}/{name}", "wb+").write(r)
+            if r.status_code == 200:
+                open(f"SDF_{folder_ext}/{name}", "wb+").write(r_dl)
+            else:
+                continue
             i+=1
             canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
             canvas.update()
@@ -201,6 +221,31 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} SMILES written')
                 canvas.update()
         canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES')
+    def dl_pubchem():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        canvas.itemconfigure(showText, text='Download Started...')
+        canvas.update()
+        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+        i = 0
+        for cell in worksheet[column]:
+            val = cell.value
+            pub_endpoint = f"{base_url}/cid/{val}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{val}"
+            response = requests.get(pub_endpoint)
+            response_dl = response.content
+            if response.status_code == 200:
+                with open(f"Conformer3D_CID_{val}.sdf", "wb") as f:
+                    f.write(response_dl)
+            else:
+                twod = f"{base_url}/cid/{val}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{val}"
+                twod_response = requests.get(twod).content
+                with open(f"Conformer2D_CID_{val}.sdf", "wb") as f:
+                    f.write(twod_response)
+            i +=1
+            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+            canvas.update()
+        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
     #####=====================end main app
 
 ###===================  Start Check Activation   ===========================
