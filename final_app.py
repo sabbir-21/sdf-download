@@ -5,7 +5,7 @@ from webbrowser import open_new_tab
 from openpyxl import load_workbook
 import requests, json
 
-'''
+
 try:
     import pyi_splash
     pyi_splash.update_text('UI Loaded ...')
@@ -18,8 +18,8 @@ if hasattr(sys, '_MEIPASS'):
     image_folder = sys._MEIPASS
 else:
     image_folder = os.path.dirname(__file__)
-'''
-image_folder = os.getcwd()+r'\assets'
+
+#image_folder = os.getcwd()+r'\assets'
 
 try:
     response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
@@ -157,6 +157,7 @@ def mainApp():
         canvas.itemconfigure(showText, text='Download Started...')
         canvas.update()
         folder_ext = str(round(time.time()))
+        os.makedirs('SDF_Imppat_'+folder_ext, exist_ok=True)
         i = 0
         for cell in worksheet[column]:
             val = cell.value
@@ -165,9 +166,9 @@ def mainApp():
             r = requests.get(URL)
             r_dl = r.content
             
-            os.makedirs('SDF_'+folder_ext, exist_ok=True)
+            
             if r.status_code == 200:
-                open(f"SDF_{folder_ext}/{name}", "wb+").write(r_dl)
+                open(f"SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
             else:
                 continue
             i+=1
@@ -183,6 +184,7 @@ def mainApp():
         canvas.itemconfigure(showText, text='Download Started...')
         canvas.update()
         folder_ext = str(round(time.time()))
+        os.makedirs('SDF_Swiss_'+folder_ext, exist_ok=True)
         i = 0
         for cell in worksheet[column]:
             val = cell.value
@@ -191,9 +193,9 @@ def mainApp():
             r = requests.get(URL)
             r_dl = r.content
             
-            os.makedirs('SDF_'+folder_ext, exist_ok=True)
+            
             if r.status_code == 200:
-                open(f"SDF_{folder_ext}/{name}", "wb+").write(r_dl)
+                open(f"SDF_Swiss_{folder_ext}/{name}", "wb+").write(r_dl)
             else:
                 continue
             i+=1
@@ -214,9 +216,13 @@ def mainApp():
             for cell in worksheet[column]:
                 val = cell.value
                 smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
-                response = requests.get(smiles_endpoint).json()
-                canonical_smiles = response["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
-                file.write(canonical_smiles + "\n")
+                response = requests.get(smiles_endpoint)
+                if response.status_code == 200:
+                    response_list = response.json()
+                    canonical_smiles = response_list["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
+                    file.write(canonical_smiles + "\n")
+                else:
+                    continue
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} SMILES written')
                 canvas.update()
@@ -227,21 +233,28 @@ def mainApp():
         worksheet = workbook[sheet]
         canvas.itemconfigure(showText, text='Download Started...')
         canvas.update()
+        folder_ext = str(round(time.time()))
         base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+        os.makedirs('SDF_Pubchem_'+folder_ext, exist_ok=True)
         i = 0
         for cell in worksheet[column]:
             val = cell.value
             pub_endpoint = f"{base_url}/cid/{val}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{val}"
             response = requests.get(pub_endpoint)
             response_dl = response.content
+            
             if response.status_code == 200:
-                with open(f"Conformer3D_CID_{val}.sdf", "wb") as f:
+                with open(f"SDF_Pubchem_{folder_ext}/Conformer3D_CID_{val}.sdf", "wb") as f:
                     f.write(response_dl)
             else:
                 twod = f"{base_url}/cid/{val}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{val}"
-                twod_response = requests.get(twod).content
-                with open(f"Conformer2D_CID_{val}.sdf", "wb") as f:
-                    f.write(twod_response)
+                twod_response = requests.get(twod)
+                twod_dl = twod_response.content
+                if twod_response.status_code == 200:
+                    with open(f"SDF_Pubchem_{folder_ext}/Conformer2D_CID_{val}.sdf", "wb") as f:
+                        f.write(twod_dl)
+                else:
+                    continue
             i +=1
             canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
             canvas.update()
