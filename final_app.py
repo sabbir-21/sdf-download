@@ -5,7 +5,7 @@ from webbrowser import open_new_tab
 from openpyxl import load_workbook
 import requests, json
 
-
+'''
 try:
     import pyi_splash
     pyi_splash.update_text('UI Loaded ...')
@@ -18,8 +18,8 @@ if hasattr(sys, '_MEIPASS'):
     image_folder = sys._MEIPASS
 else:
     image_folder = os.path.dirname(__file__)
-
-#image_folder = os.getcwd()+r'\assets'
+'''
+image_folder = os.getcwd()+r'\assets'
 
 try:
     response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
@@ -49,7 +49,7 @@ window.configure(bg = "#3A7FF6")
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click."
-app_version = "Version: 1.3"
+app_version = "Version: 1.4"
 
 def callback(urlpersonal):
    open_new_tab(urlpersonal)
@@ -130,15 +130,25 @@ def mainApp():
             entry_1.insert(0, 'Sheet1')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
+        elif option == "img":
+            canvas.itemconfigure(heading, text="2D Structure")
+            button_2 = Button(text='Download 2D',command=lambda: dl_img(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'A')
 
     option1 = Radiobutton(window, text="IMPPAT Medicinal Plants", value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option1.place(x=140,y=132)
     option2 = Radiobutton(window, text="Swiss Similarity (Drugbank)", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=160)
-    option2 = Radiobutton(window, text="Pubchem Library", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
-    option2.place(x=140,y=188)
-    option2 = Radiobutton(window, text="ADMET Accelerator", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
-    option2.place(x=140,y=216)
+    option3 = Radiobutton(window, text="Pubchem Library", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option3.place(x=140,y=188)
+    option4 = Radiobutton(window, text="ADMET Accelerator", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option4.place(x=140,y=216)
+    option5 = Radiobutton(window, text="2D Structure", value="img", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option5.place(x=140,y=244)
 
     def choseExcel():
         try:
@@ -165,8 +175,6 @@ def mainApp():
             name = URL.split('/')[-1]
             r = requests.get(URL)
             r_dl = r.content
-            
-            
             if r.status_code == 200:
                 open(f"SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
             else:
@@ -259,6 +267,30 @@ def mainApp():
             canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
             canvas.update()
         canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+    def dl_img():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        canvas.itemconfigure(showText, text='Download Started...')
+        canvas.update()
+        folder_ext = str(round(time.time()))
+        os.makedirs('2D-Structure_Pubchem_'+folder_ext, exist_ok=True)
+        i = 0
+        for cell in worksheet[column]:
+            val = cell.value
+            pub_endpoint = f"https://pubchem.ncbi.nlm.nih.gov/image/imagefly.cgi?cid={val}&width=500&height=500"
+            response = requests.get(pub_endpoint)
+            response_dl = response.content
+            
+            if response.status_code == 200:
+                with open(f"2D-Structure_Pubchem_{folder_ext}/CID_{val}.png", "wb") as f:
+                    f.write(response_dl)
+            else:
+                continue
+            i +=1
+            canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
+            canvas.update()
+        canvas.itemconfigure(showText, text=f'Download Completed {i} png images')
     #####=====================end main app
 
 ###===================  Start Check Activation   ===========================
