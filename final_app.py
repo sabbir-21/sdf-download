@@ -1,11 +1,11 @@
 
-from tkinter import Tk, Canvas, Entry, Text, Button, PhotoImage, Label, StringVar, Radiobutton, filedialog
+from tkinter import Tk, Canvas, Entry, Button, PhotoImage, StringVar, Radiobutton, filedialog
 import os, sys, time
 from webbrowser import open_new_tab
 from openpyxl import load_workbook
 import requests, json
 
-'''
+
 try:
     import pyi_splash
     pyi_splash.update_text('UI Loaded ...')
@@ -18,8 +18,8 @@ if hasattr(sys, '_MEIPASS'):
     image_folder = sys._MEIPASS
 else:
     image_folder = os.path.dirname(__file__)
-'''
-image_folder = os.getcwd()+r'\assets'
+
+#image_folder = os.getcwd()+r'\assets'
 
 try:
     response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
@@ -49,7 +49,7 @@ window.configure(bg = "#3A7FF6")
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click."
-app_version = "Version: 1.4"
+app_version = "Version: 1.5"
 
 def callback(urlpersonal):
    open_new_tab(urlpersonal)
@@ -138,17 +138,27 @@ def mainApp():
             entry_1.insert(0, 'Sheet1')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
+        elif option == "chem":
+            canvas.itemconfigure(heading, text="Retrive Chemical Names")
+            button_2 = Button(text='Retrive Names',command=lambda: dl_chem(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'A')
 
-    option1 = Radiobutton(window, text="IMPPAT Medicinal Plants", value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option1 = Radiobutton(window, text="IMPPAT Medicinal [SDF]", value="imppat", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option1.place(x=140,y=132)
-    option2 = Radiobutton(window, text="Swiss Similarity (Drugbank)", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option2 = Radiobutton(window, text="Swiss Similarity (Drugbank) [SDF]", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=160)
-    option3 = Radiobutton(window, text="Pubchem Library", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option3 = Radiobutton(window, text="Pubchem Library [SDF]", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option3.place(x=140,y=188)
-    option4 = Radiobutton(window, text="ADMET Accelerator", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option4 = Radiobutton(window, text="ADMET Accelerator [TXT]", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option4.place(x=140,y=216)
-    option5 = Radiobutton(window, text="2D Structure", value="img", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option5 = Radiobutton(window, text="2D Structure Download [PNG]", value="img", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option5.place(x=140,y=244)
+    option6 = Radiobutton(window, text="Retrive Chemical Names [TXT]", value="chem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option6.place(x=140,y=272)
 
     def choseExcel():
         try:
@@ -218,8 +228,9 @@ def mainApp():
         canvas.itemconfigure(showText, text='Process Started...')
         canvas.update()
         base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+        folder_ext = str(round(time.time()))
         i = 0
-        with open("all_smiles.txt", "w") as file:
+        with open(f"all_smiles_{folder_ext}.txt", "w") as file:
             file.write("\n")
             for cell in worksheet[column]:
                 val = cell.value
@@ -291,6 +302,30 @@ def mainApp():
             canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
             canvas.update()
         canvas.itemconfigure(showText, text=f'Download Completed {i} png images')
+    def dl_chem():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        canvas.itemconfigure(showText, text='Process Started...')
+        canvas.update()
+        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+        folder_ext = str(round(time.time()))
+        i = 0
+        with open(f"chemical_names_{folder_ext}.txt", "w") as file:
+            for cell in worksheet[column]:
+                val = cell.value
+                chem_endpoint = f"{base_url}/cid/{val}/property/IUPACName/json"
+                response = requests.get(chem_endpoint)
+                if response.status_code == 200:
+                    response_list = response.json()
+                    chemical_name = response_list["PropertyTable"]["Properties"][0]["IUPACName"]
+                    file.write(chemical_name + "\n\n")
+                else:
+                    continue
+                i +=1
+                canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
+                canvas.update()
+        canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names')
     #####=====================end main app
 
 ###===================  Start Check Activation   ===========================
