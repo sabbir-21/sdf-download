@@ -1,11 +1,10 @@
-
 from tkinter import Tk, Canvas, Entry, Button, PhotoImage, StringVar, Radiobutton, filedialog
 import os, sys, time
 from webbrowser import open_new_tab
 from openpyxl import load_workbook
 import requests, json
 
-
+'''
 try:
     import pyi_splash
     pyi_splash.update_text('UI Loaded ...')
@@ -18,8 +17,8 @@ if hasattr(sys, '_MEIPASS'):
     image_folder = sys._MEIPASS
 else:
     image_folder = os.path.dirname(__file__)
-
-#image_folder = os.getcwd()+r'\assets'
+'''
+image_folder = os.getcwd()+r'\assets'
 
 try:
     response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
@@ -27,7 +26,11 @@ try:
     ACTIVATION_CODE = license[os.getenv('COMPUTERNAME')+'_'+os.getenv('Username')]
     #VERSION = license['version']
 except Exception as e:
-    print(f'Error {e}')
+    import datetime
+    timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    with open(f"error.log", "a") as file:
+        file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+    exit()
 
 FOLDER = r'C:\Key'
 os.makedirs(FOLDER, exist_ok=True)
@@ -49,8 +52,8 @@ window.configure(bg = "#3A7FF6")
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity only one click."
-app_version = "Version: 1.5"
-
+app_version = "Version: 1.6"
+#====================================================================
 def callback(urlpersonal):
    open_new_tab(urlpersonal)
 
@@ -122,6 +125,14 @@ def mainApp():
             entry_1.insert(0, 'Sheet1')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
+        elif option == "smiletosdf":
+            canvas.itemconfigure(heading, text="Pubchem SMILE to SDF")
+            button_2 = Button(text='Download SDF',command=lambda: dl_smiletosdf(), fg='white', bg='#3A7FF6', bd=0)
+            button_2.place(x=545,y=392,width=146.0,height=36.0)
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'A')
         elif option == "smile":
             canvas.itemconfigure(heading, text="Pubchem SMILES")
             button_2 = Button(text='Write SMILES',command=lambda: dl_smiles(), fg='white', bg='#3A7FF6', bd=0)
@@ -151,14 +162,16 @@ def mainApp():
     option1.place(x=140,y=132)
     option2 = Radiobutton(window, text="Swiss Similarity (Drugbank) [SDF]", value="swiss", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option2.place(x=140,y=160)
-    option3 = Radiobutton(window, text="Pubchem Library [SDF]", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option3 = Radiobutton(window, text="Pubchem CID to SDF [SDF]", value="pubchem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
     option3.place(x=140,y=188)
-    option4 = Radiobutton(window, text="ADMET Accelerator [TXT]", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
-    option4.place(x=140,y=216)
+    option3 = Radiobutton(window, text="Pubchem SMILE to SDF [SDF]", value="smiletosdf", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option3.place(x=140,y=216)
+    option4 = Radiobutton(window, text="ADMET Accelerator (SMILES) [TXT]", value="smile", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
+    option4.place(x=140,y=244)
     option5 = Radiobutton(window, text="2D Structure Download [PNG]", value="img", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
-    option5.place(x=140,y=244)
+    option5.place(x=140,y=272)
     option6 = Radiobutton(window, text="Retrive Chemical Names [TXT]", value="chem", variable=selected_option, command=lambda: update(), fg='#000', bg='white', bd=0)
-    option6.place(x=140,y=272)
+    option6.place(x=140,y=300)
 
     def choseExcel():
         try:
@@ -173,6 +186,8 @@ def mainApp():
         sheet = entry_1.get()
         column = entry_2.get()
         worksheet = workbook[sheet]
+        
+        
         
         canvas.itemconfigure(showText, text='Download Started...')
         canvas.update()
@@ -278,6 +293,46 @@ def mainApp():
             canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
             canvas.update()
         canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+    #start
+    def dl_smiletosdf():
+        sheet = entry_1.get()
+        column = entry_2.get()
+        worksheet = workbook[sheet]
+        canvas.itemconfigure(showText, text='Download Started...')
+        canvas.update()
+        folder_ext = str(round(time.time()))
+        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+        os.makedirs('Smile_to_SDF_'+folder_ext, exist_ok=True)
+        i = 0
+        for cell in worksheet[column]:
+            val = cell.value
+            cid_url = f"{base_url}/smiles/{val}/cids/TXT"
+            cid_response = requests.get(cid_url)
+            cid = cid_response.text.strip()
+            
+            pub_endpoint = f"{base_url}/cid/{cid}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{cid}"
+            response = requests.get(pub_endpoint)
+            response_dl = response.content
+            
+            if response.status_code == 200:
+                with open(f"Smile_to_SDF_{folder_ext}/Conformer3D_CID_{cid}.sdf", "wb") as f:
+                    f.write(response_dl)
+            else:
+                twod = f"{base_url}/cid/{cid}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{cid}"
+                twod_response = requests.get(twod)
+                twod_dl = twod_response.content
+                if twod_response.status_code == 200:
+                    with open(f"Smile_to_SDF_{folder_ext}/Conformer2D_CID_{cid}.sdf", "wb") as f:
+                        f.write(twod_dl)
+                else:
+                    continue
+            i +=1
+            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+            canvas.update()
+        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')    
+    #end        
+
+
     def dl_img():
         sheet = entry_1.get()
         column = entry_2.get()
