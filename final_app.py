@@ -21,10 +21,13 @@ else:
 image_folder = os.getcwd()+r'\assets'
 
 try:
+    '''
     response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
     license = json.loads(response.text)
     ACTIVATION_CODE = license[os.getenv('COMPUTERNAME')+'_'+os.getenv('Username')]
-    #VERSION = license['version']
+    '''
+    ACTIVATION_CODE = "SABBIR-AHMED-0000-0001"
+
 except Exception as e:
     import datetime
     timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -95,6 +98,11 @@ def mainApp():
     showText = canvas.create_text(492,350,anchor="nw",text="",fill="#505485",font=("Actor Regular", 13 * -1))
     button_2 = Button(text='Download SDF',command=lambda: dl_impaat(), fg='white', bg='#3A7FF6', bd=0)
     button_2.place(x=545,y=392,width=146.0,height=36.0)
+    
+    canvas.create_oval(700, 400, 720, 420, width=0, fill='green')
+    canvas.create_oval(730, 400, 750, 420, width=0, fill='red')
+
+
 
     #option if statement
 
@@ -183,190 +191,246 @@ def mainApp():
             pass
         
     def dl_impaat():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        
-        
-        
-        canvas.itemconfigure(showText, text='Download Started...')
-        canvas.update()
-        folder_ext = str(round(time.time()))
-        os.makedirs('SDF_Imppat_'+folder_ext, exist_ok=True)
-        i = 0
-        for cell in worksheet[column]:
-            val = cell.value
-            URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
-            name = URL.split('/')[-1]
-            r = requests.get(URL)
-            r_dl = r.content
-            if r.status_code == 200:
-                open(f"SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
-            else:
-                continue
-            i+=1
-            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Download Started...')
             canvas.update()
-            #print(f'{i} sdf file Downloaded')
-        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
-        #canvas.update()
-    def dl_swiss():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        canvas.itemconfigure(showText, text='Download Started...')
-        canvas.update()
-        folder_ext = str(round(time.time()))
-        os.makedirs('SDF_Swiss_'+folder_ext, exist_ok=True)
-        i = 0
-        for cell in worksheet[column]:
-            val = cell.value
-            URL = f'https://go.drugbank.com/structures/small_molecule_drugs/{val}.sdf'
-            name = URL.split('/')[-1]
-            r = requests.get(URL)
-            r_dl = r.content
-            
-            
-            if r.status_code == 200:
-                open(f"SDF_Swiss_{folder_ext}/{name}", "wb+").write(r_dl)
-            else:
-                continue
-            i+=1
-            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
-            canvas.update()
-            #print(f'{i} sdf file Downloaded')
-        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
-    def dl_smiles():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        canvas.itemconfigure(showText, text='Process Started...')
-        canvas.update()
-        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
-        folder_ext = str(round(time.time()))
-        i = 0
-        with open(f"all_smiles_{folder_ext}.txt", "w") as file:
-            file.write("\n")
+            folder_ext = str(round(time.time()))
+            os.makedirs('SDF_Imppat_'+folder_ext, exist_ok=True)
+            i = 0
+            j = 0
             for cell in worksheet[column]:
                 val = cell.value
-                smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
-                response = requests.get(smiles_endpoint)
-                if response.status_code == 200:
-                    response_list = response.json()
-                    canonical_smiles = response_list["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
-                    file.write(canonical_smiles + "\n")
+                URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
+                name = URL.split('/')[-1]
+                r = requests.get(URL)
+                r_dl = r.content
+                if r.status_code == 200:
+                    open(f"SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
                 else:
+                    j += 1
+                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                    canvas.update()
+                    with open(f"failed_imppat.txt", "a") as file:
+                        file.write(str(val)+'\n')
                     continue
-                i +=1
-                canvas.itemconfigure(showText, text=f'{i} SMILES written')
+                i+=1
+                canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
-        canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES')
-    def dl_pubchem():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        canvas.itemconfigure(showText, text='Download Started...')
-        canvas.update()
-        folder_ext = str(round(time.time()))
-        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
-        os.makedirs('SDF_Pubchem_'+folder_ext, exist_ok=True)
-        i = 0
-        for cell in worksheet[column]:
-            val = cell.value
-            pub_endpoint = f"{base_url}/cid/{val}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{val}"
-            response = requests.get(pub_endpoint)
-            response_dl = response.content
-            
-            if response.status_code == 200:
-                with open(f"SDF_Pubchem_{folder_ext}/Conformer3D_CID_{val}.sdf", "wb") as f:
-                    f.write(response_dl)
-            else:
-                twod = f"{base_url}/cid/{val}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{val}"
-                twod_response = requests.get(twod)
-                twod_dl = twod_response.content
-                if twod_response.status_code == 200:
-                    with open(f"SDF_Pubchem_{folder_ext}/Conformer2D_CID_{val}.sdf", "wb") as f:
-                        f.write(twod_dl)
-                else:
-                    continue
-            i +=1
-            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+                #print(f'{i} sdf file Downloaded')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
-        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+        #canvas.update()
+    def dl_swiss():
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Download Started...')
+            canvas.update()
+            folder_ext = str(round(time.time()))
+            os.makedirs('SDF_Swiss_'+folder_ext, exist_ok=True)
+            i = 0
+            j = 0
+            for cell in worksheet[column]:
+                val = cell.value
+                URL = f'https://go.drugbank.com/structures/small_molecule_drugs/{val}.sdf'
+                name = URL.split('/')[-1]
+                r = requests.get(URL)
+                r_dl = r.content
+                if r.status_code == 200:
+                    open(f"SDF_Swiss_{folder_ext}/{name}", "wb+").write(r_dl)
+                else:
+                    j += 1
+                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                    canvas.update()
+                    with open(f"failed_swiss.txt", "a") as file:
+                        file.write(str(val)+'\n')
+                    continue
+                i+=1
+                canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+                canvas.update()
+                #print(f'{i} sdf file Downloaded')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
+            canvas.update()
+    def dl_smiles():
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Process Started...')
+            canvas.update()
+            base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+            folder_ext = str(round(time.time()))
+            i = 0
+            j = 0
+            with open(f"all_smiles_{folder_ext}.txt", "w") as file:
+                file.write("\n")
+                for cell in worksheet[column]:
+                    val = cell.value
+                    smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
+                    response = requests.get(smiles_endpoint)
+                    if response.status_code == 200:
+                        response_list = response.json()
+                        canonical_smiles = response_list["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
+                        file.write(canonical_smiles + "\n")
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"failed_smiles.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+                    i +=1
+                    canvas.itemconfigure(showText, text=f'{i} SMILES written')
+                    canvas.update()
+            canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
+            canvas.update()
+    def dl_pubchem():
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Download Started...')
+            canvas.update()
+            folder_ext = str(round(time.time()))
+            base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+            os.makedirs('SDF_Pubchem_'+folder_ext, exist_ok=True)
+            i = 0
+            j = 0
+            for cell in worksheet[column]:
+                val = cell.value
+                pub_endpoint = f"{base_url}/cid/{val}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{val}"
+                response = requests.get(pub_endpoint)
+                response_dl = response.content
+                
+                if response.status_code == 200:
+                    with open(f"SDF_Pubchem_{folder_ext}/Conformer3D_CID_{val}.sdf", "wb") as f:
+                        f.write(response_dl)
+                else:
+                    twod = f"{base_url}/cid/{val}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{val}"
+                    twod_response = requests.get(twod)
+                    twod_dl = twod_response.content
+                    if twod_response.status_code == 200:
+                        with open(f"SDF_Pubchem_{folder_ext}/Conformer2D_CID_{val}.sdf", "wb") as f:
+                            f.write(twod_dl)
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"failed_pubchem.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+                i +=1
+                canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+                canvas.update()
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
+            canvas.update()
     #start
     def dl_smiletosdf():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        canvas.itemconfigure(showText, text='Download Started...')
-        canvas.update()
-        folder_ext = str(round(time.time()))
-        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
-        os.makedirs('Smile_to_SDF_'+folder_ext, exist_ok=True)
-        i = 0
-        for cell in worksheet[column]:
-            val = cell.value
-            cid_url = f"{base_url}/smiles/{val}/cids/TXT"
-            cid_response = requests.get(cid_url)
-            cid = cid_response.text.strip()
-            
-            pub_endpoint = f"{base_url}/cid/{cid}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{cid}"
-            response = requests.get(pub_endpoint)
-            response_dl = response.content
-            
-            if response.status_code == 200:
-                with open(f"Smile_to_SDF_{folder_ext}/Conformer3D_CID_{cid}.sdf", "wb") as f:
-                    f.write(response_dl)
-            else:
-                twod = f"{base_url}/cid/{cid}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{cid}"
-                twod_response = requests.get(twod)
-                twod_dl = twod_response.content
-                if twod_response.status_code == 200:
-                    with open(f"Smile_to_SDF_{folder_ext}/Conformer2D_CID_{cid}.sdf", "wb") as f:
-                        f.write(twod_dl)
-                else:
-                    continue
-            i +=1
-            canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Download Started...')
             canvas.update()
-        canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')    
-    #end        
-
+            folder_ext = str(round(time.time()))
+            base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+            os.makedirs('Smile_to_SDF_'+folder_ext, exist_ok=True)
+            i = 0
+            j = 0
+            for cell in worksheet[column]:
+                val = cell.value
+                cid_url = f"{base_url}/smiles/{val}/cids/TXT"
+                cid_response = requests.get(cid_url)
+                cid = cid_response.text.strip()
+                if cid_response.status_code != 200:
+                    j += 1
+                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                    canvas.update()
+                    with open(f"failed_smileToSdf_{folder_ext}.txt", "a") as file:
+                        file.write(str(val)+'\n\n')
+                    continue
+                pub_endpoint = f"{base_url}/cid/{cid}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{cid}"
+                response = requests.get(pub_endpoint)
+                response_dl = response.content
+                
+                if response.status_code == 200:
+                    with open(f"Smile_to_SDF_{folder_ext}/Conformer3D_CID_{cid}.sdf", "wb") as f:
+                        f.write(response_dl)
+                else:
+                    twod = f"{base_url}/cid/{cid}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{cid}"
+                    twod_response = requests.get(twod)
+                    twod_dl = twod_response.content
+                    if twod_response.status_code == 200:
+                        with open(f"Smile_to_SDF_{folder_ext}/Conformer2D_CID_{cid}.sdf", "wb") as f:
+                            f.write(twod_dl)
+                    else:
+                        continue
+                i +=1
+                canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+                canvas.update()
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
+            canvas.update()
 
     def dl_img():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        canvas.itemconfigure(showText, text='Download Started...')
-        canvas.update()
-        folder_ext = str(round(time.time()))
-        os.makedirs('2D-Structure_Pubchem_'+folder_ext, exist_ok=True)
-        i = 0
-        for cell in worksheet[column]:
-            val = cell.value
-            pub_endpoint = f"https://pubchem.ncbi.nlm.nih.gov/image/imagefly.cgi?cid={val}&width=500&height=500"
-            response = requests.get(pub_endpoint)
-            response_dl = response.content
-            
-            if response.status_code == 200:
-                with open(f"2D-Structure_Pubchem_{folder_ext}/CID_{val}.png", "wb") as f:
-                    f.write(response_dl)
-            else:
-                continue
-            i +=1
-            canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Download Started...')
             canvas.update()
-        canvas.itemconfigure(showText, text=f'Download Completed {i} png images')
+            folder_ext = str(round(time.time()))
+            os.makedirs('2D-Structure_Pubchem_'+folder_ext, exist_ok=True)
+            i = 0
+            j = 0
+            for cell in worksheet[column]:
+                val = cell.value
+                pub_endpoint = f"https://pubchem.ncbi.nlm.nih.gov/image/imagefly.cgi?cid={val}&width=500&height=500"
+                response = requests.get(pub_endpoint)
+                response_dl = response.content
+                
+                if response.status_code == 200:
+                    with open(f"2D-Structure_Pubchem_{folder_ext}/CID_{val}.png", "wb") as f:
+                        f.write(response_dl)
+                else:
+                    j += 1
+                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                    canvas.update()
+                    with open(f"failed_images.txt", "a") as file:
+                        file.write(str(val)+'\n')
+                    continue
+                i +=1
+                canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
+                canvas.update()
+            canvas.itemconfigure(showText, text=f'Download Completed {i} png images')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
+            canvas.update()
     def dl_chem():
-        sheet = entry_1.get()
-        column = entry_2.get()
-        worksheet = workbook[sheet]
-        canvas.itemconfigure(showText, text='Process Started...')
-        canvas.update()
-        base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
-        folder_ext = str(round(time.time()))
-        i = 0
-        with open(f"chemical_names_{folder_ext}.txt", "w") as file:
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            canvas.itemconfigure(showText, text='Process Started...')
+            canvas.update()
+            base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+            folder_ext = str(round(time.time()))
+            i = 0
+            j = 0
+            #with open(f"chemical_names_{folder_ext}.txt", "w") as file:
             for cell in worksheet[column]:
                 val = cell.value
                 chem_endpoint = f"{base_url}/cid/{val}/property/IUPACName/json"
@@ -374,13 +438,22 @@ def mainApp():
                 if response.status_code == 200:
                     response_list = response.json()
                     chemical_name = response_list["PropertyTable"]["Properties"][0]["IUPACName"]
-                    file.write(chemical_name + "\n\n")
+                    with open(f"chemical_names_{folder_ext}.txt", "a") as file:
+                        file.write(chemical_name + "\n\n")
                 else:
+                    j += 1
+                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                    canvas.update()
+                    with open(f"failed_chemicalName_{folder_ext}.txt", "a") as file:
+                        file.write(str(val)+'\n')
                     continue
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
                 canvas.update()
-        canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names')
+            canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names')
+        except NameError:
+            canvas.itemconfigure(showText, text='Excel File not selected')
+            canvas.update()
     #####=====================end main app
 
 ###===================  Start Check Activation   ===========================
