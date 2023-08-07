@@ -4,6 +4,7 @@ import os, sys, time, requests, json
 from webbrowser import open_new_tab
 from openpyxl import load_workbook
 from bs4 import BeautifulSoup
+from urllib.parse import unquote
 
 '''
 try:
@@ -24,7 +25,8 @@ image_folder = os.getcwd()+r'\assets'
 
 try:
     '''
-    response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
+    #response = requests.get('https://raw.githubusercontent.com/sabbir-21/Licence-manager/main/licence.txt')
+    response = requests.get('https://gitlab.com/sabbir299/cadd-licence/-/raw/main/licence.txt')
     license = json.loads(response.text)
     ACTIVATION_CODE = license[os.getenv('COMPUTERNAME')+'_'+os.getenv('Username')]
     vv = license['version']
@@ -62,10 +64,11 @@ app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity and others\nonly one click."
 app_version = "Version: 1.7"
 #====================================================================
+
 def callback(urlpersonal):
    open_new_tab(urlpersonal)
 def open_popup():
-    messagebox.showinfo("Developer Info", "Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and Technology University")
+    messagebox.showinfo("Developer Info", "Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and Technology University\n\nhttps://www.facebook.com/sabbir299")
 
 def mainApp():
     ###===================   main App =====================
@@ -89,7 +92,8 @@ def mainApp():
     canvas.tag_bind(ver_check, "<Button-1>", lambda e: callback("https://github.com/sabbir-21/SDF-Protein-CADD"))
     #canvas.create_text(165,380,anchor="nw",text=VERSION,fill="#FCFCFC",font=("Actor Regular", 14 * -1))
     credit = canvas.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", -20))
-    canvas.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+    canvas.tag_bind(credit, "<Button-1>", lambda e: open_popup())
+    #canvas.tag_bind(credit, "<Enter>", lambda e: open_popup())
     #middle mouse
     canvas.tag_bind(credit, "<Button>", lambda e: open_popup())
 
@@ -220,7 +224,7 @@ def mainApp():
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
 
-    option0 = Radiobutton(window, text="Select Option", value="blankoption", variable=selected_option, command=print("Hi"), fg='#000', bg='white', bd=0)
+    option0 = Radiobutton(window, text="Select Any Option", value="blankoption", variable=selected_option, command=print("Hi"), fg='#000', bg='white', bd=0)
     option0.place(x=120,y=132)
     option1 = Radiobutton(window, text="Swiss Similarity (Drugbank) [SDF]", value="swiss", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option1.place(x=120,y=160)
@@ -257,7 +261,7 @@ def mainApp():
             canvas.update()
             canvas.itemconfigure(showText, text='Download Started...')
             canvas.update()
-            folder_ext = str(round(time.time()))
+            folder_ext = unquote(sheet.split("/")[-1])
             os.makedirs('SDF_Imppat_'+folder_ext, exist_ok=True)
             i = 0
             j = 0
@@ -273,14 +277,14 @@ def mainApp():
                     j += 1
                     canvas.itemconfigure(showText, text=f'Failed {j}')
                     canvas.update()
-                    with open(f"failed_imppat.txt", "a") as file:
+                    with open(f"failed_imppat_{folder_ext}.txt", "a") as file:
                         file.write(str(val)+'\n')
                     continue
                 i+=1
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
                
-            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files.')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except Exception as e:
             canvas.itemconfigure(showText, text=e)
             canvas.update()
@@ -324,7 +328,7 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
                 #print(f'{i} sdf file Downloaded')
-            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except NameError:
             canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
@@ -360,7 +364,7 @@ def mainApp():
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} SMILES written')
                 canvas.update()
-            canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES')
+            canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES & failed {j}')
         except NameError:
             canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
@@ -402,7 +406,7 @@ def mainApp():
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
-            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except NameError:
             canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
@@ -450,7 +454,7 @@ def mainApp():
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
-            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except NameError:
             canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
@@ -492,7 +496,7 @@ def mainApp():
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
                 canvas.update()
-            canvas.itemconfigure(showText, text=f'Download Completed {i} png images')
+            canvas.itemconfigure(showText, text=f'Download Completed {i} png images & failed {j}')
         except NameError:
             canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
@@ -527,13 +531,13 @@ def mainApp():
                 i +=1
                 canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
                 canvas.update()
-            canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names')
+            canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names & failed {j}')
         except NameError:
             canvas.itemconfigure(showText, text='Excel File not selected')
             canvas.update()
     #####=====================end main app
 
-###===================  Start Check Activation   ===========================
+###===================  Start Check Activation   ================================================================================
 
 def check_activation():
     entered_code = entry_2.get().strip()
@@ -568,7 +572,7 @@ if os.path.exists(ACTIVATION_FILE):
         ver = canvas_s.create_text(40,380,anchor="nw",text=app_version,fill="#FCFCFC",font=("Actor Regular", -14))
         canvas_s.tag_bind(ver, "<Button-1>", lambda e: callback("https://github.com/sabbir-21/SDF-Protein-CADD"))
         credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", -20))
-        canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+        canvas_s.tag_bind(credit, "<Button-1>", lambda e: open_popup())
         canvas_s.tag_bind(credit, "<Button>", lambda e: open_popup())
         link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", -15))
         canvas_s.tag_bind(link, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
@@ -618,7 +622,7 @@ else:
     ver = canvas_s.create_text(40,380,anchor="nw",text=app_version,fill="#FCFCFC",font=("Actor Regular", -14))
     canvas_s.tag_bind(ver, "<Button-1>", lambda e: callback("https://github.com/sabbir-21/SDF-Protein-CADD"))
     credit = canvas_s.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=("Actor Regular", -20))
-    canvas_s.tag_bind(credit, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
+    canvas_s.tag_bind(credit, "<Button-1>", lambda e: open_popup())
     canvas_s.tag_bind(credit, "<Button>", lambda e: open_popup())
     link = canvas_s.create_text(70,446,anchor="nw",text="https://facebook.com/sabbir299",fill="#FFFFFF",font=("Adamina Regular", -15))
     canvas_s.tag_bind(link, "<Button-1>", lambda e: callback("https://www.facebook.com/sabbir299"))
