@@ -145,7 +145,7 @@ def mainApp():
     helpmenu.add_command(label="Update now", command=lambda: update_apply())
     
     menubar.add_cascade(label='File', menu=filemenu)
-    menubar.add_cascade(label='View', menu=optionmenu)
+    menubar.add_cascade(label='Edit', menu=optionmenu)
     optionmenu.add_cascade(label="Theme", menu=thememenu)
     optionmenu.add_cascade(label="Color", menu=colorMenu)
     menubar.add_cascade(label='Help', menu=helpmenu)
@@ -184,6 +184,7 @@ def mainApp():
     #progress.start()
     #button_2 = Button(text='Download SDF',command=lambda: dl_impaat(), fg='white', bg=COLOR_BG, bd=0)
     button_2 = customtkinter.CTkButton(master=window, text="Download SDF", fg_color=COLOR_BG, hover_color="#E44982", font=(foo, 12),width=146,height=36)
+    button_2.configure(command=lambda: dl_impaat())
     button_2.place(x=button_2_placement_x,y=432)
     heading = canvas.create_text(heading_placement_x,20,anchor="nw",text='IMPPAT Medicinal',fill="#000000",font=(foo, -24))
     heading2 = canvas.create_text(entry_placement_x,60,anchor="nw",text='Downloads SDF files from IMPPAT ID.\n[IMPPAT ID] to [SDF]',fill="#000000",font=(foo, -14))
@@ -377,12 +378,19 @@ def mainApp():
                 if r.status_code == 200:
                     open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
                 else:
-                    j += 1
-                    canvas.itemconfigure(showText, text=f'Failed {j}')
-                    canvas.update()
-                    with open(f"{working_dir}/failed_imppat_{folder_ext}.txt", "a") as file:
-                        file.write(str(val)+'\n')
-                    continue
+                    twod = f"https://cb.imsc.res.in/imppat/images/2D/SDF/{val}.sdf"
+                    twod_response = requests.get(twod)
+                    twod_dl = twod_response.content
+                    name = twod.split('/')[-1]
+                    if twod_response.status_code == 200:
+                        open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(twod_dl)
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"{working_dir}/failed_imppat_{folder_ext}.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
                 i+=1
                 
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
@@ -419,12 +427,19 @@ def mainApp():
                     if r.status_code == 200:
                         open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
                     else:
-                        j += 1
-                        canvas.itemconfigure(showText, text=f'Failed {j}')
-                        canvas.update()
-                        with open(f"{working_dir}/failed_imppat.txt", "a") as file:
-                            file.write(str(val)+'\n')
-                        continue
+                        twod = f"https://cb.imsc.res.in/imppat/images/2D/SDF/{val}.sdf"
+                        twod_response = requests.get(twod)
+                        twod_dl = twod_response.content
+                        name = twod.split('/')[-1]
+                        if twod_response.status_code == 200:
+                            open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(twod_dl)
+                        else:
+                            j += 1
+                            canvas.itemconfigure(showText, text=f'Failed {j}')
+                            canvas.update()
+                            with open(f"{working_dir}/failed_imppat_{folder_ext}.txt", "a") as file:
+                                file.write(str(val)+'\n')
+                            continue
                     i+=1
                     p = i/num_rows
                     progress.set(p)
