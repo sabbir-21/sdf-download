@@ -6,6 +6,7 @@ from openpyxl import load_workbook, Workbook
 from bs4 import BeautifulSoup
 from urllib.parse import unquote
 from dotenv import dotenv_values, load_dotenv
+import traceback
 
 try:
     import pyi_splash
@@ -13,18 +14,18 @@ try:
     pyi_splash.close()
 except:
     pass
+
 FOLDER = r'C:\Key'
 os.makedirs(FOLDER, exist_ok=True)
 working_dir = f"C:/Users/{os.getenv('UserName')}/Documents/CADD_Helper"
 os.makedirs(working_dir, exist_ok=True)
 ACTIVATION_FILE = "C:/Key/config.env"
 try:
-    ACTIVATION_CODE = "SABBIR-AHMED-0000-0001"
-    vv = "Version: 1.9"
+    ACTIVATION_CODE = "SABBIR-AHMED-0000-0000"
 except Exception as e:
     timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    with open(f"{working_dir}/error.txt", "a") as file:
-        file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+    with open(f"{working_dir}/app_error_report.txt", "a") as file:
+        file.write(timestamp+'\n'+str(e)+'\n'+ str(traceback.format_exc())+'\n'+50* '='+'\n')
     exit()
 
 customtkinter.deactivate_automatic_dpi_awareness()
@@ -41,10 +42,15 @@ window.config(menu=menubar)
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity and others\nonly one click."
-app_version = "Version: 1.8"
+app_version_code = "1.9"
+app_version = "Version: 1.9"
 app_dev_url = "https://www.facebook.com/sabbir299"
 app_dev_about = f"Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and Technology University\n\n{app_dev_url}"
 app_source_url = "https://github.com/sabbir-21/SDF-Protein-CADD/releases/latest"
+
+now = datetime.datetime.now()
+expiry = datetime.datetime(2024, 12, 31)
+remaining = expiry - now
 #===========================GUI Placements=========================================
 entry_placement_x = 481 #right side
 button_placement_x = 565
@@ -56,15 +62,25 @@ option_placement_x = 110 #left side
 
 foo="Actor Regular"
 #===========================Functions=========================================
+def exception_error(e):
+    timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    with open(f"{working_dir}/app_error_report.txt", "a") as file:
+        file.write(timestamp+'\n'+str(e)+'\n'+ str(traceback.format_exc())+'\n'+50* '='+'\n')
+    open_popup("Error Report", f"Error occured\n{e}")
 def callback(urlpersonal):
    open_new_tab(urlpersonal)
 def open_popup(pop, info):
     messagebox.showinfo(pop, info)
 def check_version():
-    if vv==app_version:
-        open_popup("Update Info", f"You are using the latest version\n{vv}")
-    else:
-        open_popup("Update Info", f"Update Available\n{vv}")
+    try:
+        get_version = requests.get("https://raw.githubusercontent.com/sabbir-21/SDF-Protein-CADD/main/version.txt").text
+        if get_version==app_version_code:
+            open_popup("Update Info", f"You are using the latest version\nVersion: {get_version}")
+        else:
+            open_popup("Update Info", f"Update Available\nVersion: {get_version}")
+    except Exception as e:
+        open_popup("Update Info", f"Update Unavailable!\nCheck your Network")
+    
 def update_apply():
     #os.popen(f"cd Downloads & curl -OL https://github.com/sabbir-21/SDF-Protein-CADD/releases/download/v1.8/CADD_Helper_v1.8.exe & CADD_Helper_v1.8.exe")
     callback(app_source_url)
@@ -82,11 +98,16 @@ def chosecsv():
             worksheet.cell(row=row_index, column=1, value=drugbank_id)
         workbook.save(working_dir+"/csvToExcel.xlsx")
         open_popup("CSV to Excel", f"CSV File converted to Excel\n{working_dir}/csvToExcel.xlsx")
+    except Exception as e:
+        exception_error(e)
+    '''
     except FileNotFoundError:
         pass
-
+    '''
 def mainApp():
     ###==========================================   main App ================================================
+    config = dotenv_values(ACTIVATION_FILE)
+    COLOR_BG = config.get("COLOR_BG", "#3A7FF6")
     canvas = Canvas(window,bg = COLOR_BG,height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
     canvas.place(x = 0, y = 0)
     canvas.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
@@ -152,6 +173,7 @@ def mainApp():
     menubar.add_command(label='About', command=lambda: (open_popup("Developer Info",app_dev_about),callback(app_dev_url)))
     #test
     #End menu=================================================================================================
+    lic = canvas.create_text(200,380,anchor="nw",text=f"Licence: {remaining.days} days",fill="#FCFCFC",font=(foo, -14))
     ver = canvas.create_text(40,380,anchor="nw",text=app_version,fill="#FCFCFC",font=(foo, -14))
     credit = canvas.create_text(40,407,anchor="nw",text="Developed by: SABBIR AHMED",fill="#FCFCFC",font=(foo, -20))
     canvas.tag_bind(credit, "<Button-1>", lambda e: open_popup("Developer Info",app_dev_about))
@@ -399,9 +421,7 @@ def mainApp():
                 progress.set(p)
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
     def dl_imppat_custom():
             try:
                 sheet = entry_1.get()
@@ -448,9 +468,7 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files.')
             
             except Exception as e:
-                timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-                with open(f"{working_dir}/error.txt", "a") as file:
-                    file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+                exception_error(e)
     def dl_swiss():
         try:
             sheet = entry_1.get()
@@ -489,9 +507,7 @@ def mainApp():
                 progress.set(p)
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
     def dl_smiles():
         try:
             sheet = entry_1.get()
@@ -511,30 +527,51 @@ def mainApp():
                 file.write("\n")
             for cell in worksheet[column]:
                 val = str(cell.value)
-                smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
-                response = requests.get(smiles_endpoint)
-                if response.status_code == 200:
-                    response_list = response.json()
-                    canonical_smiles = response_list["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
-                    with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
-                        file.write(canonical_smiles + "\n")
-                else:
-                    j += 1
-                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                if "IMPHY" not in val:
+                    smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
+                    response = requests.get(smiles_endpoint)
+                    if response.status_code == 200:
+                        response_list = response.json()
+                        canonical_smiles = response_list["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
+                        with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
+                            file.write(canonical_smiles + "\n")
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"{working_dir}/failed_smiles.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+                    i +=1
+                    p = i/num_rows
+                    progress.set(p)
+                    canvas.itemconfigure(showText, text=f'{i} SMILES written')
                     canvas.update()
-                    with open(f"{working_dir}/failed_smiles.txt", "a") as file:
-                        file.write(str(val)+'\n')
-                    continue
-                i +=1
-                p = i/num_rows
-                progress.set(p)
-                canvas.itemconfigure(showText, text=f'{i} SMILES written')
-                canvas.update()
+                else:
+                    imp_base = "https://cb.imsc.res.in/imppat/phytochemical-detailedpage/"
+                    imp_url = imp_base + val
+                    response = requests.get(imp_url)
+                    if response.status_code == 200:
+                        soup = BeautifulSoup(response.content, 'html.parser')
+                        smiles_element = soup.find('strong', text='SMILES:').find_next('text')
+                        smiles = smiles_element.get_text(strip=True)
+                        with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
+                            file.write(smiles + "\n")
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"{working_dir}/failed_smiles.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+                    i +=1
+                    p = i/num_rows
+                    progress.set(p)
+                    canvas.itemconfigure(showText, text=f'{i} SMILES written')
+                    canvas.update()
             canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
     def dl_pubchem():
         try:
             sheet = entry_1.get()
@@ -580,9 +617,7 @@ def mainApp():
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
     def dl_smiletosdf():
         try:
             sheet = entry_1.get()
@@ -634,9 +669,7 @@ def mainApp():
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
 
     def dl_img():
         try:
@@ -683,9 +716,7 @@ def mainApp():
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} png images & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
     def dl_chem():
         try:
             sheet = entry_1.get()
@@ -724,13 +755,22 @@ def mainApp():
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names & failed {j}')
         except Exception as e:
-            timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            with open(f"{working_dir}/error.txt", "a") as file:
-                file.write(timestamp+'\n'+str(e)+'\n'+50* '='+'\n')
+            exception_error(e)
     #####=====================end main app
 
 ###===================  Start Check Activation   ================================================================================
-
+'''
+def check_file():
+    #new config with env
+    config = dotenv_values(ACTIVATION_FILE)
+    config["SABBIR_KEY"] = "SABBIR"
+    config["COLOR_THEME"] = "Light"
+    config["COLOR_BG"] = "#3A7FF6"
+    with open(ACTIVATION_FILE, "w") as f:
+        for key, value in config.items():
+            f.write(f"{key}={value}\n")  
+    #end new config
+'''
 def activation_details():
     #start
     def check_activation():
@@ -741,7 +781,7 @@ def activation_details():
                 f.write(ACTIVATION_CODE)
             '''
             #new config with env
-            #config = dotenv_values(ACTIVATION_FILE)
+            config = dotenv_values(ACTIVATION_FILE)
             config["SABBIR_KEY"] = ACTIVATION_CODE
             config["COLOR_THEME"] = "Light"
             config["COLOR_BG"] = "#3A7FF6"
@@ -758,6 +798,13 @@ def activation_details():
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'Invalid Licence. Please try again.')
     #end
+    #COLOR_BG = "#3A7FF6"
+    #check_activation()
+    config = dotenv_values(ACTIVATION_FILE)
+    COLOR_BG = config.get("COLOR_BG", "#3A7FF6")
+    COLOR_THEME = config.get("COLOR_THEME", "Light")
+    customtkinter.set_appearance_mode(COLOR_THEME)
+
     canvas_s = Canvas(window,bg = COLOR_BG,height = 520,width = 860,bd = 0,highlightthickness = 0,relief = "ridge")
     canvas_s.place(x = 0, y = 0)
     canvas_s.create_rectangle(431,0,860,520,fill="#FFFFFF",outline="")
@@ -804,8 +851,13 @@ if os.path.exists(ACTIVATION_FILE):
     COLOR_BG = config.get("COLOR_BG", "#3A7FF6")
     COLOR_THEME = config.get("COLOR_THEME", "Light")
     customtkinter.set_appearance_mode(COLOR_THEME)
-    if SECRET_KEY == ACTIVATION_CODE:
-        mainApp()
+    if SECRET_KEY==ACTIVATION_CODE:
+        #mainApp()
+        if remaining.days<0:
+            open_popup("Licence Info", f"Licence Expired, Please renew your licence")
+            exit()
+        else:
+            mainApp()
     else:
         activation_details()
 else:
