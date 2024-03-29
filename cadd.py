@@ -15,17 +15,14 @@ try:
 except:
     pass
 
-FOLDER = r'C:\Key'
+FOLDER = 'C:/Key'
 os.makedirs(FOLDER, exist_ok=True)
 working_dir = f"C:/Users/{os.getenv('UserName')}/Documents/CADD_Helper"
 os.makedirs(working_dir, exist_ok=True)
-ACTIVATION_FILE = "C:/Key/config.env"
+ACTIVATION_FILE = f"{FOLDER}/config.env"
 try:
     ACTIVATION_CODE = "SABBIR-AHMED-0000-0000"
-except Exception as e:
-    timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    with open(f"{working_dir}/app_error_report.txt", "a") as file:
-        file.write(timestamp+'\n'+str(e)+'\n'+ str(traceback.format_exc())+'\n'+50* '='+'\n')
+except:
     exit()
 
 customtkinter.deactivate_automatic_dpi_awareness()
@@ -42,8 +39,8 @@ window.config(menu=menubar)
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity and others\nonly one click."
-app_version_code = "1.9"
-app_version = "Version: 1.9"
+app_version_code = "1.10"
+app_version = "Version: "+app_version_code
 app_dev_url = "https://www.facebook.com/sabbir299"
 app_dev_about = f"Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and Technology University\n\n{app_dev_url}"
 app_source_url = "https://github.com/sabbir-21/SDF-Protein-CADD/releases/latest"
@@ -78,7 +75,7 @@ def check_version():
             open_popup("Update Info", f"You are using the latest version\nVersion: {get_version}")
         else:
             open_popup("Update Info", f"Update Available\nVersion: {get_version}")
-    except Exception as e:
+    except:
         open_popup("Update Info", f"Update Unavailable!\nCheck your Network")
     
 def update_apply():
@@ -98,12 +95,10 @@ def chosecsv():
             worksheet.cell(row=row_index, column=1, value=drugbank_id)
         workbook.save(working_dir+"/csvToExcel.xlsx")
         open_popup("CSV to Excel", f"CSV File converted to Excel\n{working_dir}/csvToExcel.xlsx")
-    except Exception as e:
-        exception_error(e)
-    '''
     except FileNotFoundError:
         pass
-    '''
+    except KeyError as e:
+        exception_error(e)
 def mainApp():
     ###==========================================   main App ================================================
     config = dotenv_values(ACTIVATION_FILE)
@@ -146,6 +141,7 @@ def mainApp():
     filemenu = Menu(menubar, tearoff=0)
     filemenu.add_command(label="Open Excel", command=lambda: choseExcel())
     filemenu.add_command(label="CSV to Excel", command=lambda: chosecsv())
+    filemenu.add_command(label="Downloads", command=lambda: os.startfile(working_dir))
     filemenu.add_separator()
     filemenu.add_command(label="Exit", command=window.quit)
     
@@ -420,55 +416,57 @@ def mainApp():
                 p = i/allSize
                 progress.set(p)
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
     def dl_imppat_custom():
-            try:
-                sheet = entry_1.get()
-                column = entry_2.get()
-                worksheet = workbook[sheet]
-                num_rows = worksheet.max_row
-                canvas.itemconfigure(showText2, text=f'Expected Download: {num_rows}')
-                canvas.update()
-                canvas.itemconfigure(showText, text='Download Started...')
-                canvas.update()
-                folder_ext = str(round(time.time()))
-                os.makedirs(working_dir+'/SDF_Imppat_'+folder_ext, exist_ok=True)
-                i = 0
-                j = 0
-                progress.place(x=entry_placement_x, y=405)
-                progress.set(i)
-                for cell in worksheet[column]:
-                    val = str(cell.value)
-                    URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
-                    name = URL.split('/')[-1]
-                    r = requests.get(URL)
-                    r_dl = r.content
-                    if r.status_code == 200:
-                        open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            num_rows = worksheet.max_row
+            canvas.itemconfigure(showText2, text=f'Expected Download: {num_rows}')
+            canvas.update()
+            canvas.itemconfigure(showText, text='Download Started...')
+            canvas.update()
+            folder_ext = str(round(time.time()))
+            os.makedirs(working_dir+'/SDF_Imppat_'+folder_ext, exist_ok=True)
+            i = 0
+            j = 0
+            progress.place(x=entry_placement_x, y=405)
+            progress.set(i)
+            for cell in worksheet[column]:
+                val = str(cell.value)
+                URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
+                name = URL.split('/')[-1]
+                r = requests.get(URL)
+                r_dl = r.content
+                if r.status_code == 200:
+                    open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(r_dl)
+                else:
+                    twod = f"https://cb.imsc.res.in/imppat/images/2D/SDF/{val}.sdf"
+                    twod_response = requests.get(twod)
+                    twod_dl = twod_response.content
+                    name = twod.split('/')[-1]
+                    if twod_response.status_code == 200:
+                        open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(twod_dl)
                     else:
-                        twod = f"https://cb.imsc.res.in/imppat/images/2D/SDF/{val}.sdf"
-                        twod_response = requests.get(twod)
-                        twod_dl = twod_response.content
-                        name = twod.split('/')[-1]
-                        if twod_response.status_code == 200:
-                            open(f"{working_dir}/SDF_Imppat_{folder_ext}/{name}", "wb+").write(twod_dl)
-                        else:
-                            j += 1
-                            canvas.itemconfigure(showText, text=f'Failed {j}')
-                            canvas.update()
-                            with open(f"{working_dir}/failed_imppat_{folder_ext}.txt", "a") as file:
-                                file.write(str(val)+'\n')
-                            continue
-                    i+=1
-                    p = i/num_rows
-                    progress.set(p)
-                    canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
-                    canvas.update()
-                canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files.')
-            
-            except Exception as e:
-                exception_error(e)
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"{working_dir}/failed_imppat_{folder_ext}.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+                i+=1
+                p = i/num_rows
+                progress.set(p)
+                canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
+                canvas.update()
+            canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files.')
+            os.startfile(working_dir)
+        
+        except Exception as e:
+            exception_error(e)
     def dl_swiss():
         try:
             sheet = entry_1.get()
@@ -506,6 +504,7 @@ def mainApp():
                 p = i/num_rows
                 progress.set(p)
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
     def dl_smiles():
@@ -570,6 +569,7 @@ def mainApp():
                     canvas.itemconfigure(showText, text=f'{i} SMILES written')
                     canvas.update()
             canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
     def dl_pubchem():
@@ -616,6 +616,7 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
     def dl_smiletosdf():
@@ -668,6 +669,7 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
 
@@ -715,6 +717,7 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} png images & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
     def dl_chem():
@@ -754,6 +757,7 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names & failed {j}')
+            os.startfile(working_dir)
         except Exception as e:
             exception_error(e)
     #####=====================end main app
