@@ -1,0 +1,11 @@
+pyinstaller -w -i folder.ico cadd_custom.py --clean --upx-dir F:\Applications\TOOLS\ --hidden-import=pyi_splash --splash sppp.png
+
+
+pyinstaller -w -i folder.ico cadd_custom.py --clean -n CADD_Helper --version-file=filever.txt --upx-dir F:\Applications\TOOLS\ --hidden-import=pyi_splash --splash sppp.png
+
+
+
+-n CADD_Helper --version-file=metadata.txt
+
+pyi-grab_version <exeName.exe>
+pyi-set_version <version.txt> <exeName.exe>

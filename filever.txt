@@ -1,0 +1,28 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 10, 0, 0),
+    prodvers=(0, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x4,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+    ),
+  kids=[
+    StringFileInfo(
+      [
+      StringTable(
+        '000004b0',
+        [StringStruct('Comments', 'A full automation process software for CADD'),
+        StringStruct('CompanyName', 'Sabbir Softwares Hub, Inc.'),
+        StringStruct('FileDescription', 'CADD Helper'),
+        StringStruct('FileVersion', '1.9'),
+        StringStruct('LegalCopyright', 'Copyright 2023-2024 Adobe. All rights reserved.'),
+        StringStruct('OriginalFileName', 'CADD Helper.exe'),
+        StringStruct('ProductName', 'CADD Helper'),
+        StringStruct('ProductVersion', '1.10')])
+      ]), 
+    VarFileInfo([VarStruct('Translation', [0, 1200])])
+  ]
+)

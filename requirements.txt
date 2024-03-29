@@ -1,0 +1,8 @@
+pyinstaller==4.10
+customtkinter
+requests
+openpyxl
+pyexcel_ods
+BeautifulSoup4
+python-dotenv
+pillow
