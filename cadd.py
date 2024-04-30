@@ -1,12 +1,14 @@
 from tkinter import Tk, Canvas, Entry, Button, PhotoImage, StringVar, Radiobutton, filedialog, messagebox, Menu, colorchooser, IntVar
 import customtkinter
-import os, sys, time, requests, json, csv, datetime
+import os, sys, time, requests, json, csv, datetime, socket, subprocess
 from webbrowser import open_new_tab
 from openpyxl import load_workbook, Workbook
+from pyexcel_ods import get_data
 from bs4 import BeautifulSoup
 from urllib.parse import unquote
 from dotenv import dotenv_values, load_dotenv
 import traceback
+import platform
 
 try:
     import pyi_splash
@@ -14,12 +16,24 @@ try:
     pyi_splash.close()
 except:
     pass
+operating = platform.system()
+if operating == 'Windows':
+    FOLDER = 'C:/Key'
+    os.makedirs(FOLDER, exist_ok=True)
+    working_dir = f"C:/Users/{os.getenv('UserName')}/Documents/CADD_Helper"
+    os.makedirs(working_dir, exist_ok=True)
+    ACTIVATION_FILE = f"{FOLDER}/config.env"
+elif platform.system() == 'Linux':
+    FOLDER = f'/home/{os.getlogin()}'
+    working_dir = f"CADD_Helper"
+    os.makedirs(working_dir, exist_ok=True)
+    ACTIVATION_FILE = f"{FOLDER}/.config.env"
+else:
+    #FOLDER = ''
+    working_dir = 'CADD_Helper'
+    os.makedirs(working_dir, exist_ok=True)
+    ACTIVATION_FILE = f".config.env"
 
-FOLDER = 'C:/Key'
-os.makedirs(FOLDER, exist_ok=True)
-working_dir = f"C:/Users/{os.getenv('UserName')}/Documents/CADD_Helper"
-os.makedirs(working_dir, exist_ok=True)
-ACTIVATION_FILE = f"{FOLDER}/config.env"
 try:
     ACTIVATION_CODE = "SABBIR-AHMED-0000-0000"
 except:
@@ -79,8 +93,13 @@ def check_version():
         open_popup("Update Info", f"Update Unavailable!\nCheck your Network")
     
 def update_apply():
-    #os.popen(f"cd Downloads & curl -OL https://github.com/sabbir-21/SDF-Protein-CADD/releases/download/v1.8/CADD_Helper_v1.8.exe & CADD_Helper_v1.8.exe")
-    callback(app_source_url)
+    os.popen(f"cd Downloads & curl -OL https://github.com/sabbir-21/SDF-Protein-CADD/releases/download/v1.9/CADD_Helper_v1.9_Windows.exe & CADD_Helper_v1.9_Windows.exe")
+    #callback(app_source_url)
+    #os.popen(f"{os.path.join(os.getcwd(), 'up.exe')}")
+    #time.sleep(5)
+    #try: os.popen(f"{os.path.join(os.getcwd(), 'update', 'CADD_Helper_latest.exe')}")
+    #except: pass
+
 def chosecsv():
     try:
         fileread=filedialog.askopenfilename(filetypes =[('CSV Files', '*.csv')])
@@ -96,6 +115,8 @@ def chosecsv():
         workbook.save(working_dir+"/csvToExcel.xlsx")
         open_popup("CSV to Excel", f"CSV File converted to Excel\n{working_dir}/csvToExcel.xlsx")
     except FileNotFoundError:
+        pass
+    except TypeError:
         pass
     except KeyError as e:
         exception_error(e)
@@ -141,7 +162,12 @@ def mainApp():
     filemenu = Menu(menubar, tearoff=0)
     filemenu.add_command(label="Open Excel", command=lambda: choseExcel())
     filemenu.add_command(label="CSV to Excel", command=lambda: chosecsv())
-    filemenu.add_command(label="Downloads", command=lambda: os.startfile(working_dir))
+    if operating == 'Windows':
+        filemenu.add_command(label="Downloads", command=lambda: os.startfile(working_dir))
+    elif operating == 'Linux':
+        filemenu.add_command(label="Downloads", command=lambda: subprocess.Popen(['xdg-open', working_dir]))
+    else:
+        filemenu.add_command(label="Downloads", command=lambda: print('Hi'))
     filemenu.add_separator()
     filemenu.add_command(label="Exit", command=window.quit)
     
@@ -360,14 +386,24 @@ def mainApp():
     option6.place(x=option_placement_x,y=301)
     def choseExcel():
         try:
-            fileread=filedialog.askopenfilename(filetypes =[('Excel Files', '*.xlsx;*.xls')])
-            tf = open(f'{fileread}', 'rb')
-            canvas.itemconfigure(sheetnameSelect, text=fileread.split('/')[-1])
-            global workbook, active_sheet
-            workbook = load_workbook(tf)
-            active_sheet = workbook.active.title
-            entry_1.delete(0, 'end')
-            entry_1.insert(0, active_sheet)
+            fileread=filedialog.askopenfilename(filetypes =[('Excel Files', ('*.xls', '*.xlsx','*.odt', '*.ods', '*.fods'))])
+            file_extension = fileread.split('.')[-1].lower()
+            if file_extension in ['xlsx', 'xls']:
+                tf = open(f'{fileread}', 'rb')
+                canvas.itemconfigure(sheetnameSelect, text=fileread.split('/')[-1])
+                global workbook, active_sheet
+                workbook = load_workbook(tf)
+                active_sheet = workbook.active.title
+                entry_1.delete(0, 'end')
+                entry_1.insert(0, active_sheet)
+            elif file_extension in ['ods', 'ots', 'fods']:
+                workbook = get_data(fileread)
+                canvas.itemconfigure(sheetnameSelect, text=fileread.split('/')[-1])
+                active_sheet = list(workbook.keys())[0]
+                entry_1.delete(0, 'end')
+                entry_1.insert(0, active_sheet)
+                #worksheet = data[active_sheet]
+                #worksheet = workbook[sheet]
         except FileNotFoundError:
             pass
     def dl_impaat():
@@ -416,7 +452,11 @@ def mainApp():
                 p = i/allSize
                 progress.set(p)
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
     def dl_imppat_custom():
@@ -463,7 +503,11 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files.')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         
         except Exception as e:
             exception_error(e)
@@ -504,7 +548,11 @@ def mainApp():
                 p = i/num_rows
                 progress.set(p)
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
     def dl_smiles():
@@ -569,7 +617,11 @@ def mainApp():
                     canvas.itemconfigure(showText, text=f'{i} SMILES written')
                     canvas.update()
             canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
     def dl_pubchem():
@@ -616,7 +668,11 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
     def dl_smiletosdf():
@@ -669,7 +725,11 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
 
@@ -717,10 +777,15 @@ def mainApp():
                 canvas.itemconfigure(showText, text=f'{i} png file Downloaded')
                 canvas.update()
             canvas.itemconfigure(showText, text=f'Download Completed {i} png images & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
     def dl_chem():
+        from lxml import html
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -729,35 +794,68 @@ def mainApp():
             canvas.itemconfigure(showText2, text=f'Expected Download: {num_rows}')
             canvas.itemconfigure(showText, text='Process Started...')
             canvas.update()
-            base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
             folder_ext = str(round(time.time()))
             i = 0
             j = 0
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
+            #Save to Excel
+            chem = Workbook()
+            chems = chem.active
+            if chems.max_row == 1 and chems.max_column == 1:
+                chems.append(["CID", "Chemical Name"])
             for cell in worksheet[column]:
                 val = str(cell.value)
-                chem_endpoint = f"{base_url}/cid/{val}/property/IUPACName/json"
-                response = requests.get(chem_endpoint)
-                if response.status_code == 200:
-                    response_list = response.json()
-                    chemical_name = response_list["PropertyTable"]["Properties"][0]["IUPACName"]
-                    with open(f"{working_dir}/chemical_names_{folder_ext}.txt", "a") as file:
-                        file.write(chemical_name + "\n\n")
-                else:
-                    j += 1
-                    canvas.itemconfigure(showText, text=f'Failed {j}')
-                    canvas.update()
-                    with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
-                        file.write(str(val)+'\n')
-                    continue
+                
+                if not "IMPHY" in val:
+                    base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+                    chem_endpoint = f"{base_url}/cid/{val}/synonyms/json"
+                    response = requests.get(chem_endpoint)
+                    if response.status_code == 200:
+                        response_list = response.json()
+                        #chemical_name = response_list["PropertyTable"]["Properties"][0]["IUPACName"]
+                        chemical_name = response_list["InformationList"]["Information"][0]["Synonym"][0]
+                        chems.append([val, chemical_name])
+                        '''with open(f"{working_dir}/chemical_names_{folder_ext}.txt", "a", encoding="utf-8") as file:
+                            file.write(str(val)+" == "+chemical_name + "\n\n")'''
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+                elif "IMPHY" in val:
+                    url = f'https://cb.imsc.res.in/imppat/phytochemical-detailedpage/{val}'
+                    roo = requests.get(url)
+                    if roo.status_code == 200:
+                        tree = html.fromstring(roo.content)
+                        xpath_query = "//strong[text()='Phytochemical name:']/following-sibling::text()"
+                        result = tree.xpath(xpath_query)
+                        result2 = result[0].strip()
+                        chems.append([val, result2])
+                        '''with open(f"{working_dir}/chemical_names_{folder_ext}.txt", "a", encoding="utf-8") as file:
+                            file.write(str(val)+" == "+str(result2) + "\n")'''
+                    else:
+                        j += 1
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
+                            file.write(str(val)+'\n')
+                        continue
+
                 i +=1
                 p = i/num_rows
                 progress.set(p)
                 canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
                 canvas.update()
+            chem.save(f"{working_dir}/Chemical_names_{folder_ext}.xlsx")
             canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names & failed {j}')
-            os.startfile(working_dir)
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
         except Exception as e:
             exception_error(e)
     #####=====================end main app
@@ -828,7 +926,12 @@ def activation_details():
     #entry_1 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
     entry_1 = customtkinter.CTkEntry(master=window,width=324,height=44, border_color="#000000", border_width=1, text_color="#000000")
     entry_1.place(x=entry_placement_x,y=179)
-    ID = os.getenv('COMPUTERNAME')+'_'+os.getenv('UserName')
+    
+    if operating == 'Windows':
+        ID = os.getenv('COMPUTERNAME')+'_'+os.getenv('UserName')
+    elif operating =='Linux':
+        ID = socket.gethostname()+'_'+os.getlogin()
+    else:pass
     entry_1.insert(0, ID)
     canvas_s.create_text(entry_placement_x,266,anchor="nw",text="Licence Key",fill="#505485",font=(foo, -13))
     #entry_2 = Entry(bd=0,bg="#F1F1F1",fg="#000716",highlightthickness=0)
