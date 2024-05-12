@@ -8,4 +8,4 @@ pyinstaller -w -i folder.ico cadd_custom.py --clean -n CADD_Helper --version-fil
 -n CADD_Helper --version-file=metadata.txt
 
 pyi-grab_version <exeName.exe>
-pyi-set_version <version.txt> <exeName.exe>
+pyi-set_version <version.txt> <exeName.exe> 

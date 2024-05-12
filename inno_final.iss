@@ -5,7 +5,7 @@
 #define MyAppVersion "1.10"
 #define MyAppPublisher "Sabbir Softwares Hub, Inc."
 #define MyAppURL "https://github.com/sabbir-21/SDF-Protein-CADD"
-#define MyAppExeName "cadd_custom.exe"
+#define MyAppExeName "CADD_Helper.exe"
 #define MyAppWorkingDir "E:\Programming\Python_Projects\sdf download"
 
 [Setup]
@@ -42,8 +42,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#MyAppWorkingDir}\dist\cadd_custom\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#MyAppWorkingDir}\dist\cadd_custom\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#MyAppWorkingDir}\dist\{#MyAppName}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyAppWorkingDir}\dist\{#MyAppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
