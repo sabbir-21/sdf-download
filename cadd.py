@@ -53,7 +53,7 @@ window.config(menu=menubar)
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity and others\nonly one click."
-app_version_code = "1.10"
+app_version_code = "1.11"
 app_version = "Version: "+app_version_code
 app_dev_url = "https://www.facebook.com/sabbir299"
 app_dev_about = f"Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and Technology University\n\n{app_dev_url}"
@@ -378,11 +378,11 @@ def mainApp():
     option3.place(x=option_placement_x,y=189)
     option3 = Radiobutton(window, text="Pubchem SMILE to SDF [SDF]", value="smiletosdf", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option3.place(x=option_placement_x,y=217)
-    option4 = Radiobutton(window, text="ADMET Accelerator (SMILES) [TXT]", value="smile", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option4 = Radiobutton(window, text="Pubchem CID to SMILES [TXT/XLS]", value="smile", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option4.place(x=option_placement_x,y=245)
-    option5 = Radiobutton(window, text="2D Structure Download [PNG]", value="img", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option5 = Radiobutton(window, text="Pbchem CID to 2D Structure [PNG]", value="img", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option5.place(x=option_placement_x,y=273)
-    option6 = Radiobutton(window, text="Retrive Chemical Names [TXT]", value="chem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option6 = Radiobutton(window, text="Pubchem CID to Chemical Names [XLS]", value="chem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option6.place(x=option_placement_x,y=301)
     def choseExcel():
         try:
@@ -570,18 +570,26 @@ def mainApp():
             j = 0
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
+            ##################### + XLS
+            #Save to Excel
+            sml = Workbook()
+            smls = sml.active
+            if smls.max_row == 1 and smls.max_column == 1:
+                smls.append(["CID", "Isomeric SMILES"])
+            ##############
             with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
                 file.write("\n")
             for cell in worksheet[column]:
                 val = str(cell.value)
                 if "IMPHY" not in val:
-                    smiles_endpoint = f"{base_url}/cid/{val}/property/CanonicalSMILES/json"
+                    smiles_endpoint = f"{base_url}/cid/{val}/property/IsomericSMILES/json"
                     response = requests.get(smiles_endpoint)
                     if response.status_code == 200:
                         response_list = response.json()
-                        canonical_smiles = response_list["PropertyTable"]["Properties"][0]["CanonicalSMILES"]
+                        isomeric_smiles = response_list["PropertyTable"]["Properties"][0]["IsomericSMILES"]
+                        smls.append([val, isomeric_smiles])
                         with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
-                            file.write(canonical_smiles + "\n")
+                            file.write(isomeric_smiles + "\n")
                     else:
                         j += 1
                         canvas.itemconfigure(showText, text=f'Failed {j}')
@@ -602,6 +610,7 @@ def mainApp():
                         soup = BeautifulSoup(response.content, 'html.parser')
                         smiles_element = soup.find('strong', text='SMILES:').find_next('text')
                         smiles = smiles_element.get_text(strip=True)
+                        smls.append([val, smiles])
                         with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
                             file.write(smiles + "\n")
                     else:
@@ -616,6 +625,7 @@ def mainApp():
                     progress.set(p)
                     canvas.itemconfigure(showText, text=f'{i} SMILES written')
                     canvas.update()
+            sml.save(f"{working_dir}/Isomeric_SMILES_{folder_ext}.xlsx")
             canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES & failed {j}')
             if operating == 'Windows':
                 os.startfile(working_dir)
