@@ -9,6 +9,7 @@ from urllib.parse import unquote
 from dotenv import dotenv_values, load_dotenv
 import traceback
 import platform
+from lxml import html
 
 try:
     import pyi_splash
@@ -60,7 +61,7 @@ app_dev_about = f"Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and
 app_source_url = "https://github.com/sabbir-21/SDF-Protein-CADD/releases/latest"
 
 now = datetime.datetime.now()
-expiry = datetime.datetime(2024, 12, 31)
+expiry = datetime.datetime(2025, 12, 31)
 remaining = expiry - now
 #===========================GUI Placements=========================================
 entry_placement_x = 481 #right side
@@ -386,6 +387,7 @@ def mainApp():
     option6.place(x=option_placement_x,y=301)
     def choseExcel():
         try:
+            global fileread
             fileread=filedialog.askopenfilename(filetypes =[('Excel Files', ('*.xls', '*.xlsx','*.odt', '*.ods', '*.fods'))])
             file_extension = fileread.split('.')[-1].lower()
             if file_extension in ['xlsx', 'xls']:
@@ -795,7 +797,6 @@ def mainApp():
         except Exception as e:
             exception_error(e)
     def dl_chem():
-        from lxml import html
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -853,13 +854,12 @@ def mainApp():
                         with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
                             file.write(str(val)+'\n')
                         continue
-
                 i +=1
                 p = i/num_rows
                 progress.set(p)
                 canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
                 canvas.update()
-            chem.save(f"{working_dir}/Chemical_names_{folder_ext}.xlsx")
+                chem.save(f"{working_dir}/Chemical_names_{folder_ext}.xlsx")
             canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names & failed {j}')
             if operating == 'Windows':
                 os.startfile(working_dir)

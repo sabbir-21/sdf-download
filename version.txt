@@ -1,6 +1,6 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 10, 0, 0),
+    filevers=(1, 11, 0, 0),
     prodvers=(0, 0, 0, 0),
     mask=0x3f,
     flags=0x0,
@@ -17,11 +17,11 @@ VSVersionInfo(
         [StringStruct('Comments', 'A full automation process software for CADD'),
         StringStruct('CompanyName', 'Sabbir Softwares Hub, Inc.'),
         StringStruct('FileDescription', 'CADD Helper installer'),
-        StringStruct('FileVersion', '1.10'),
+        StringStruct('FileVersion', '1.11'),
         StringStruct('LegalCopyright', 'Copyright 2023-2024 Sabbir Ahmed. All rights reserved.'),
-        StringStruct('OriginalFileName', 'CADD_Helper_v1.10_Windows.exe'),
+        StringStruct('OriginalFileName', 'CADD_Helper_v1.11_Windows.exe'),
         StringStruct('ProductName', 'CADD Helper installer'),
-        StringStruct('ProductVersion', '1.10')])
+        StringStruct('ProductVersion', '1.11')])
       ]), 
     VarFileInfo([VarStruct('Translation', [0, 1200])])
   ]
