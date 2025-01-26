@@ -381,7 +381,7 @@ def mainApp():
     option3.place(x=option_placement_x,y=217)
     option4 = Radiobutton(window, text="Pubchem CID to SMILES [TXT/XLS]", value="smile", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option4.place(x=option_placement_x,y=245)
-    option5 = Radiobutton(window, text="Pbchem CID to 2D Structure [PNG]", value="img", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option5 = Radiobutton(window, text="Pubchem CID to 2D Structure [PNG]", value="img", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option5.place(x=option_placement_x,y=273)
     option6 = Radiobutton(window, text="Pubchem CID to Chemical Names [XLS]", value="chem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option6.place(x=option_placement_x,y=301)
@@ -596,6 +596,8 @@ def mainApp():
                         j += 1
                         canvas.itemconfigure(showText, text=f'Failed {j}')
                         canvas.update()
+                        isomeric_smiles = ""
+                        smls.append([val, isomeric_smiles])
                         with open(f"{working_dir}/failed_smiles.txt", "a") as file:
                             file.write(str(val)+'\n')
                         continue
@@ -619,6 +621,8 @@ def mainApp():
                         j += 1
                         canvas.itemconfigure(showText, text=f'Failed {j}')
                         canvas.update()
+                        isomeric_smiles = ""
+                        smls.append([val, isomeric_smiles])
                         with open(f"{working_dir}/failed_smiles.txt", "a") as file:
                             file.write(str(val)+'\n')
                         continue
@@ -827,12 +831,12 @@ def mainApp():
                         #chemical_name = response_list["PropertyTable"]["Properties"][0]["IUPACName"]
                         chemical_name = response_list["InformationList"]["Information"][0]["Synonym"][0]
                         chems.append([val, chemical_name])
-                        '''with open(f"{working_dir}/chemical_names_{folder_ext}.txt", "a", encoding="utf-8") as file:
-                            file.write(str(val)+" == "+chemical_name + "\n\n")'''
                     else:
                         j += 1
                         canvas.itemconfigure(showText, text=f'Failed {j}')
                         canvas.update()
+                        chemical_name = ""
+                        chems.append([val, chemical_name])
                         with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
                             file.write(str(val)+'\n')
                         continue
@@ -845,12 +849,12 @@ def mainApp():
                         result = tree.xpath(xpath_query)
                         result2 = result[0].strip()
                         chems.append([val, result2])
-                        '''with open(f"{working_dir}/chemical_names_{folder_ext}.txt", "a", encoding="utf-8") as file:
-                            file.write(str(val)+" == "+str(result2) + "\n")'''
                     else:
                         j += 1
                         canvas.itemconfigure(showText, text=f'Failed {j}')
                         canvas.update()
+                        chemical_name = ""
+                        chems.append([val, chemical_name])
                         with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
                             file.write(str(val)+'\n')
                         continue

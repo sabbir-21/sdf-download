@@ -22,8 +22,8 @@ AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf}\{#MyAppName}
 DisableDirPage=yes
 DisableProgramGroupPage=yes
-InfoBeforeFile={#MyAppWorkingDir}\inno\sabbir_softwares_hub_info.txt
-InfoAfterFile={#MyAppWorkingDir}\inno\sabbir_softwares_hub.txt
+InfoBeforeFile={#MyAppWorkingDir}\sabbir_softwares_hub_info.txt
+InfoAfterFile={#MyAppWorkingDir}\sabbir_softwares_hub.txt
 ; Uncomment the following line to run in non administrative install mode (install for current user only.)
 ;PrivilegesRequired=lowest
 OutputDir={#MyAppWorkingDir}\inno
