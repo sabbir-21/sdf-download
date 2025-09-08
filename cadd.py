@@ -227,9 +227,9 @@ def mainApp():
     #progress.set(0)
     #progress.configure(mode="indeterminnate")
     #progress.start()
-    #button_2 = Button(text='Download SDF',command=lambda: dl_impaat(), fg='white', bg=COLOR_BG, bd=0)
+    #button_2 = Button(text='Download SDF',command=lambda: imppat_sdf_download(), fg='white', bg=COLOR_BG, bd=0)
     button_2 = customtkinter.CTkButton(master=window, text="Download SDF", fg_color=COLOR_BG, hover_color="#E44982", font=(foo, 12),width=146,height=36)
-    button_2.configure(command=lambda: dl_impaat())
+    button_2.configure(command=lambda: imppat_sdf_download())
     button_2.place(x=button_2_placement_x,y=432)
     heading = canvas.create_text(heading_placement_x,20,anchor="nw",text='IMPPAT Medicinal',fill="#000000",font=(foo, -24))
     heading2 = canvas.create_text(entry_placement_x,60,anchor="nw",text='Downloads SDF files from IMPPAT ID.\n[IMPPAT ID] to [SDF]',fill="#000000",font=(foo, -14))
@@ -238,7 +238,7 @@ def mainApp():
         if option == "swiss":
             canvas.itemconfigure(heading, text="Swiss Similarity")
             canvas.itemconfigure(heading2, text="Downloads SDF files from Drugbank ID.\n[Drugbank ID] to [SDF]")
-            button_2.configure(text='Download SDF', command=lambda: dl_swiss())
+            button_2.configure(text='Download SDF', command=lambda: swiss_sdf_download())
             button_1.place(x=button_placement_x-25,y=button_placement_y)
             csv_button.place(x=csv_button_placement_x,y=button_placement_y)
             canvas.itemconfigure(entryone, text="Sheet Name")
@@ -247,15 +247,12 @@ def mainApp():
             entry_2.place(x=entry_placement_x,y=286)
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'ScreeningResults')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
         elif option == "imppat":
             canvas.itemconfigure(heading, text='IMPPAT Medicinal')
             canvas.itemconfigure(heading2, text='Downloads SDF files from IMPPAT ID.\n[IMPPAT ID] to [SDF]')
-            button_2.configure(text='Download SDF', command=lambda: dl_impaat())
-            #button_2 = Button(text='Download SDF',command=lambda: dl_impaat(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Download SDF', command=lambda: imppat_sdf_download())
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place_forget()
             button_1.place_forget()
@@ -263,15 +260,11 @@ def mainApp():
             canvas.itemconfigure(entryone, text="IMPPAT Plant URL")
             canvas.itemconfigure(entrytwo, text="")
             entry_1.delete(0, 'end')
-            entry_1.insert(0, 'https://cb.imsc.res.in/imppat/phytochemical/')
-            #entry_2.insert(0, '')
-            #entry_2.config(state='disabled')     
+            entry_1.insert(0, 'https://cb.imsc.res.in/imppat/phytochemical/') 
         elif option == "pubchem":
             canvas.itemconfigure(heading, text="Pubchem Library")
             canvas.itemconfigure(heading2, text="Downloads SDF files from PubChem CID.\n[PubChem CID] to [SDF]")
-            button_2.configure(text='Download SDF', command=lambda: dl_pubchem())
-            #button_2 = Button(text='Download SDF',command=lambda: dl_pubchem(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Download SDF', command=lambda: pubchem_sdf_download())
             button_1.place(x=button_placement_x,y=button_placement_y)
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place(x=entry_placement_x,y=286)
@@ -280,15 +273,12 @@ def mainApp():
             canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
         elif option == "imppat-c":
             canvas.itemconfigure(heading, text="IMPPAT custom")
             canvas.itemconfigure(heading2, text="Downloads SDF files from IMPPAT by Custom ID.\n[IMPPAT ID] to [SDF]")
-            button_2.configure(text='Download SDF', command=lambda: dl_imppat_custom())
-            #button_2 = Button(text='Download SDF',command=lambda: dl_imppat_custom(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Download SDF', command=lambda: imppat_custom_sdf_download())
             button_1.place(x=button_placement_x,y=button_placement_y)
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place(x=entry_placement_x,y=286)
@@ -297,15 +287,12 @@ def mainApp():
             canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
         elif option == "smiletosdf":
             canvas.itemconfigure(heading, text="Pubchem SMILE to SDF")
             canvas.itemconfigure(heading2, text="Downloads SDF files from PubChem SMILES.\n[PubChem SMILES] to [SDF]")
-            button_2.configure(text='Download SDF', command=lambda: dl_smiletosdf())
-            #button_2 = Button(text='Download SDF',command=lambda: dl_smiletosdf(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Download SDF', command=lambda: smiles_to_sdf_download())
             button_1.place(x=button_placement_x,y=button_placement_y)
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place(x=entry_placement_x,y=286)
@@ -314,15 +301,12 @@ def mainApp():
             canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
         elif option == "smile":
             canvas.itemconfigure(heading, text="Pubchem SMILES")
             canvas.itemconfigure(heading2, text="Downloads SMILES as txt from PubChem CID.\n[PubChem CID] to [SMILES]")
-            button_2.configure(text='Write SMILES', command=lambda: dl_smiles())
-            #button_2 = Button(text='',command=lambda: dl_smiles(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Write SMILES', command=lambda: smiles_txt_download())
             button_1.place(x=button_placement_x,y=button_placement_y)
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place(x=entry_placement_x,y=286)
@@ -331,15 +315,12 @@ def mainApp():
             canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
         elif option == "img":
             canvas.itemconfigure(heading, text="2D Structure Download")
             canvas.itemconfigure(heading2, text="Downloads 2D PNG images from PubChem CID/IMPPAT/\nDrugbank. [ID] to [PNG]")
-            button_2.configure(text='Download 2D', command=lambda: dl_img())
-            #button_2 = Button(text='',command=lambda: dl_img(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Download 2D', command=lambda: cid_2d_images_download())
             button_1.place(x=button_placement_x,y=button_placement_y)
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place(x=entry_placement_x,y=286)
@@ -348,15 +329,12 @@ def mainApp():
             canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
         elif option == "chem":
             canvas.itemconfigure(heading, text="Retrive Chemical Names")
             canvas.itemconfigure(heading2, text="Downloads Chemical names from PubChem CID.\n[PubChem CID] to [TXT]")
-            button_2.configure(text='Retrive Names', command=lambda: dl_chem())
-            #button_2 = Button(text='',command=lambda: dl_chem(), fg='white', bg=btnColorBG, bd=0)
-            #button_2.place(x=button_2_placement_x,y=412,width=146,height=36)
+            button_2.configure(text='Retrive Names', command=lambda: cid_chemical_names_download())
             button_1.place(x=button_placement_x,y=button_placement_y)
             entry_1.place(x=entry_placement_x,y=209)
             entry_2.place(x=entry_placement_x,y=286)
@@ -365,9 +343,22 @@ def mainApp():
             canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
             entry_1.delete(0, 'end')
             entry_1.insert(0, 'Sheet1')
-            #entry_2.config(state='normal')
             entry_2.delete(0, 'end')
             entry_2.insert(0, 'A')
+        elif option == "uniprot":
+            canvas.itemconfigure(heading, text="Retrive short Names")
+            canvas.itemconfigure(heading2, text="Downloads short names from uniprot.\n[Uniprot ID] to [XLS]")
+            button_2.configure(text='Retrive Names', command=lambda: uniprot_chemical_names_download())
+            button_1.place(x=button_placement_x,y=button_placement_y)
+            entry_1.place(x=entry_placement_x,y=209)
+            entry_2.place(x=entry_placement_x,y=286)
+            csv_button.place_forget()
+            canvas.itemconfigure(entryone, text="Sheet Name")
+            canvas.itemconfigure(entrytwo, text="Column Name containg ID/CID")
+            entry_1.delete(0, 'end')
+            entry_1.insert(0, 'Sheet1')
+            entry_2.delete(0, 'end')
+            entry_2.insert(0, 'B')
     
     option2 = Radiobutton(window, text="IMPPAT Medicinal [SDF]", value="imppat", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option2.place(x=option_placement_x,y=105)
@@ -375,16 +366,18 @@ def mainApp():
     option2.place(x=option_placement_x,y=133)
     option1 = Radiobutton(window, text="Swiss Similarity (Drugbank) [SDF]", value="swiss", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option1.place(x=option_placement_x,y=161)
-    option3 = Radiobutton(window, text="Pubchem CID to SDF [SDF]", value="pubchem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option3 = Radiobutton(window, text="CID to SDF [SDF]", value="pubchem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option3.place(x=option_placement_x,y=189)
-    option3 = Radiobutton(window, text="Pubchem SMILE to SDF [SDF]", value="smiletosdf", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option3 = Radiobutton(window, text="SMILE to SDF [SDF]", value="smiletosdf", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option3.place(x=option_placement_x,y=217)
-    option4 = Radiobutton(window, text="Pubchem CID to SMILES [TXT/XLS]", value="smile", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option4 = Radiobutton(window, text="CID to SMILES [TXT/XLS]", value="smile", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option4.place(x=option_placement_x,y=245)
-    option5 = Radiobutton(window, text="Pubchem CID to 2D Structure [PNG]", value="img", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option5 = Radiobutton(window, text="CID to 2D Structure [PNG]", value="img", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option5.place(x=option_placement_x,y=273)
-    option6 = Radiobutton(window, text="Pubchem CID to Chemical Names [XLS]", value="chem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option6 = Radiobutton(window, text="CID to Chemical Names [XLS]", value="chem", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
     option6.place(x=option_placement_x,y=301)
+    option7 = Radiobutton(window, text="Uniprot to Short Names [XLS]", value="uniprot", variable=selected_option, command=lambda: update_selection(), fg='#000', bg='white', bd=0)
+    option7.place(x=option_placement_x,y=329)
     def choseExcel():
         try:
             global fileread
@@ -408,7 +401,7 @@ def mainApp():
                 #worksheet = workbook[sheet]
         except FileNotFoundError:
             pass
-    def dl_impaat():
+    def imppat_sdf_download():
         try:
             sheet = entry_1.get()
             r = requests.get(sheet)
@@ -461,7 +454,7 @@ def mainApp():
             else:pass
         except Exception as e:
             exception_error(e)
-    def dl_imppat_custom():
+    def imppat_custom_sdf_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -513,7 +506,7 @@ def mainApp():
         
         except Exception as e:
             exception_error(e)
-    def dl_swiss():
+    def swiss_sdf_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -557,7 +550,7 @@ def mainApp():
             else:pass
         except Exception as e:
             exception_error(e)
-    def dl_smiles():
+    def smiles_txt_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -584,11 +577,11 @@ def mainApp():
             for cell in worksheet[column]:
                 val = str(cell.value)
                 if "IMPHY" not in val:
-                    smiles_endpoint = f"{base_url}/cid/{val}/property/IsomericSMILES/json"
+                    smiles_endpoint = f"{base_url}/cid/{val}/property/SMILES/json"
                     response = requests.get(smiles_endpoint)
                     if response.status_code == 200:
                         response_list = response.json()
-                        isomeric_smiles = response_list["PropertyTable"]["Properties"][0]["IsomericSMILES"]
+                        isomeric_smiles = response_list["PropertyTable"]["Properties"][0]["SMILES"]
                         smls.append([val, isomeric_smiles])
                         with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
                             file.write(isomeric_smiles + "\n")
@@ -631,7 +624,7 @@ def mainApp():
                     progress.set(p)
                     canvas.itemconfigure(showText, text=f'{i} SMILES written')
                     canvas.update()
-            sml.save(f"{working_dir}/Isomeric_SMILES_{folder_ext}.xlsx")
+                sml.save(f"{working_dir}/Isomeric_SMILES_{folder_ext}.xlsx")
             canvas.itemconfigure(showText, text=f'Write Completed {i} Canonical SMILES & failed {j}')
             if operating == 'Windows':
                 os.startfile(working_dir)
@@ -640,7 +633,7 @@ def mainApp():
             else:pass
         except Exception as e:
             exception_error(e)
-    def dl_pubchem():
+    def pubchem_sdf_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -691,7 +684,7 @@ def mainApp():
             else:pass
         except Exception as e:
             exception_error(e)
-    def dl_smiletosdf():
+    def smiles_to_sdf_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -749,7 +742,7 @@ def mainApp():
         except Exception as e:
             exception_error(e)
 
-    def dl_img():
+    def cid_2d_images_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -800,7 +793,7 @@ def mainApp():
             else:pass
         except Exception as e:
             exception_error(e)
-    def dl_chem():
+    def cid_chemical_names_download():
         try:
             sheet = entry_1.get()
             column = entry_2.get()
@@ -858,6 +851,60 @@ def mainApp():
                         with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
                             file.write(str(val)+'\n')
                         continue
+                i +=1
+                p = i/num_rows
+                progress.set(p)
+                canvas.itemconfigure(showText, text=f'{i} Chemical Names written')
+                canvas.update()
+                chem.save(f"{working_dir}/Chemical_names_{folder_ext}.xlsx")
+            canvas.itemconfigure(showText, text=f'Write Completed {i} Chemical Names & failed {j}')
+            if operating == 'Windows':
+                os.startfile(working_dir)
+            elif operating =='Linux':
+                subprocess.Popen(['xdg-open', working_dir])
+            else:pass
+        except Exception as e:
+            exception_error(e)
+    def uniprot_chemical_names_download():
+        try:
+            sheet = entry_1.get()
+            column = entry_2.get()
+            worksheet = workbook[sheet]
+            num_rows = worksheet.max_row
+            canvas.itemconfigure(showText2, text=f'Expected Download: {num_rows}')
+            canvas.itemconfigure(showText, text='Process Started...')
+            canvas.update()
+            folder_ext = str(round(time.time()))
+            i = 0
+            j = 0
+            progress.place(x=entry_placement_x, y=405)
+            progress.set(i)
+            #Save to Excel
+            chem = Workbook()
+            chems = chem.active
+            if chems.max_row == 1 and chems.max_column == 1:
+                chems.append(["Uniprot ID", "Short Name"])
+            for cell in worksheet[column]:
+                val = str(cell.value)
+                
+                
+                uniprot_url = f"https://www.uniprot.org/uniprotkb/{val}/entry"
+                response = requests.get(uniprot_url)
+                if response.status_code == 200:
+                    response_list = response.json()
+                    #chemical_name = response_list["PropertyTable"]["Properties"][0]["IUPACName"]
+                    chemical_name = response_list["InformationList"]["Information"][0]["Synonym"][0]
+                    chems.append([val, chemical_name])
+                else:
+                    j += 1
+                    canvas.itemconfigure(showText, text=f'Failed {j}')
+                    canvas.update()
+                    chemical_name = ""
+                    chems.append([val, chemical_name])
+                    with open(f"{working_dir}/failed_chemical_names_{folder_ext}.txt", "a") as file:
+                        file.write(str(val)+'\n')
+                    continue
+
                 i +=1
                 p = i/num_rows
                 progress.set(p)
