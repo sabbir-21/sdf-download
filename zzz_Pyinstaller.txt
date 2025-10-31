@@ -1,4 +1,4 @@
-pyinstaller -w -i folder.ico cadd_custom.py --clean --upx-dir F:\Applications\TOOLS\ --hidden-import=pyi_splash --splash sppp.png
+pyinstaller -w -i folder.ico cadd.py --clean --upx-dir F:\Applications\TOOLS\ --hidden-import=pyi_splash --splash spp.png
 
 
 pyinstaller -w -i folder.ico cadd.py --clean -n CADD_Helper --collect-all customtkinter --version-file=version.txt --upx-dir F:\Applications\TOOLS\ --hidden-import=pyi_splash --splash spp.png

@@ -54,7 +54,7 @@ window.config(menu=menubar)
 #================================Strings=============================
 app_title = "Welcome to CADD Helper App"
 app_description = "CADD Helper can be used to\ndownload sdf files from imppat\nand swisssimilarity and others\nonly one click."
-app_version_code = "1.11"
+app_version_code = "1.12"
 app_version = "Version: "+app_version_code
 app_dev_url = "https://www.facebook.com/sabbir299"
 app_dev_about = f"Sabbir Ahmed\nPharmacy 6th batch\nMawlana Bhashani Science and Technology University\n\n{app_dev_url}"
@@ -471,7 +471,7 @@ def mainApp():
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 URL = f'https://cb.imsc.res.in/imppat/images/3D/SDF/{val}_3D.sdf'
                 name = URL.split('/')[-1]
                 r = requests.get(URL)
@@ -512,44 +512,89 @@ def mainApp():
             column = entry_2.get()
             worksheet = workbook[sheet]
             num_rows = worksheet.max_row
+
             canvas.itemconfigure(showText2, text=f'Expected Download: {num_rows}')
             canvas.update()
             canvas.itemconfigure(showText, text='Download Started...')
             canvas.update()
+
             folder_ext = str(round(time.time()))
-            os.makedirs(working_dir+'/SDF_Swiss_'+folder_ext, exist_ok=True)
+            out_dir = f"{working_dir}/SDF_Swiss_{folder_ext}"
+            os.makedirs(out_dir, exist_ok=True)
+
+            base_pubchem_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
+            headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+
             i = 0
             j = 0
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
+
             for cell in worksheet[column]:
-                val = str(cell.value)
-                URL = f'https://go.drugbank.com/structures/small_molecule_drugs/{val}.sdf'
-                name = URL.split('/')[-1]
-                r = requests.get(URL)
-                r_dl = r.content
-                if r.status_code == 200:
-                    open(f"{working_dir}/SDF_Swiss_{folder_ext}/{name}", "wb+").write(r_dl)
-                else:
-                    j += 1
-                    canvas.itemconfigure(showText, text=f'Failed {j}')
-                    canvas.update()
-                    with open(f"{working_dir}/failed_swiss.txt", "a") as file:
-                        file.write(str(val)+'\n')
+                val = str(cell.value).strip()
+                if not val:
                     continue
-                i+=1
+
+                # --- Step 1: Try DrugBank direct download ---
+                drugbank_url = f"https://go.drugbank.com/structures/small_molecule_drugs/{val}.sdf"
+                r = requests.get(drugbank_url, headers=headers)
+
+                if r.status_code == 200:
+                    with open(f"{out_dir}/{val}.sdf", "wb") as f:
+                        f.write(r.content)
+                else:
+                    # --- Step 2: Search PubChem for the DrugBank ID ---
+                    search_url = f"{base_pubchem_url}/name/{val}/cids/TXT"
+                    cid_response = requests.get(search_url, headers=headers)
+
+                    if cid_response.status_code == 200 and cid_response.text.strip().isdigit():
+                        cid = cid_response.text.strip()
+
+                        # --- Step 3: Download 3D SDF from PubChem ---
+                        pub_endpoint = f"{base_pubchem_url}/cid/{cid}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{cid}"
+                        pub_r = requests.get(pub_endpoint, headers=headers)
+
+                        if pub_r.status_code == 200:
+                            with open(f"{out_dir}/Conformer3D_CID_{cid}.sdf", "wb") as f:
+                                f.write(pub_r.content)
+                        else:
+                            # --- Step 4: Fallback to 2D structure ---
+                            twod_url = f"{base_pubchem_url}/cid/{cid}/record/SDF/?record_type=2d&response_type=save&response_basename=Conformer2D_CID_{cid}"
+                            twod_r = requests.get(twod_url, headers=headers)
+                            if twod_r.status_code == 200:
+                                with open(f"{out_dir}/Conformer2D_CID_{cid}.sdf", "wb") as f:
+                                    f.write(twod_r.content)
+                            else:
+                                j += 1
+                                with open(f"{working_dir}/failed_swiss.txt", "a") as file:
+                                    file.write(f"{val}\n")
+                                canvas.itemconfigure(showText, text=f'Failed {j}')
+                                canvas.update()
+                                continue
+                    else:
+                        j += 1
+                        with open(f"{working_dir}/failed_swiss.txt", "a") as file:
+                            file.write(f"{val}\n")
+                        canvas.itemconfigure(showText, text=f'Failed {j}')
+                        canvas.update()
+                        continue
+
+                i += 1
                 canvas.itemconfigure(showText, text=f'{i} sdf file Downloaded')
                 canvas.update()
-                p = i/num_rows
-                progress.set(p)
+                progress.set(i / num_rows)
+
             canvas.itemconfigure(showText, text=f'Download Completed {i} sdf Files & failed {j}')
+
             if operating == 'Windows':
                 os.startfile(working_dir)
-            elif operating =='Linux':
+            elif operating == 'Linux':
                 subprocess.Popen(['xdg-open', working_dir])
-            else:pass
+
         except Exception as e:
             exception_error(e)
+
+
     def smiles_txt_download():
         try:
             sheet = entry_1.get()
@@ -575,7 +620,7 @@ def mainApp():
             with open(f"{working_dir}/all_smiles_{folder_ext}.txt", "a") as file:
                 file.write("\n")
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 if "IMPHY" not in val:
                     smiles_endpoint = f"{base_url}/cid/{val}/property/SMILES/json"
                     response = requests.get(smiles_endpoint)
@@ -650,7 +695,7 @@ def mainApp():
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 pub_endpoint = f"{base_url}/cid/{val}/record/SDF/?record_type=3d&response_type=save&response_basename=Conformer3D_CID_{val}"
                 response = requests.get(pub_endpoint)
                 response_dl = response.content
@@ -701,7 +746,7 @@ def mainApp():
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 cid_url = f"{base_url}/smiles/{val}/cids/TXT"
                 cid_response = requests.get(cid_url)
                 cid = cid_response.text.strip()
@@ -758,7 +803,7 @@ def mainApp():
             progress.place(x=entry_placement_x, y=405)
             progress.set(i)
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 if "IMPHY" in val:
                     img_url_api = f"https://cb.imsc.res.in/imppat/images/2D_IMAGE/PNG/{val}.png"
                 elif "DB" in val:
@@ -813,7 +858,7 @@ def mainApp():
             if chems.max_row == 1 and chems.max_column == 1:
                 chems.append(["CID", "Chemical Name"])
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 
                 if not "IMPHY" in val:
                     base_url = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound"
@@ -885,7 +930,7 @@ def mainApp():
             if chems.max_row == 1 and chems.max_column == 1:
                 chems.append(["Uniprot ID", "Short Name"])
             for cell in worksheet[column]:
-                val = str(cell.value)
+                val = str(cell.value).strip()
                 
                 
                 uniprot_url = f"https://www.uniprot.org/uniprotkb/{val}/entry"

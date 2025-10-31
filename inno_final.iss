@@ -2,11 +2,11 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "CADD_Helper"
-#define MyAppVersion "1.11"
+#define MyAppVersion "1.13"
 #define MyAppPublisher "Sabbir Softwares Hub, Inc."
 #define MyAppURL "https://github.com/sabbir-21/SDF-Protein-CADD"
 #define MyAppExeName "CADD_Helper.exe"
-#define MyAppWorkingDir "F:\Programmings\Pythons\sdf-download"
+#define MyAppWorkingDir "D:\Programmings\Pythons\sdf-download"
 
 [Setup]
 ; NOTE: The value of AppId uniquely identifies this application. Do not use the same AppId value in installers for other applications.
